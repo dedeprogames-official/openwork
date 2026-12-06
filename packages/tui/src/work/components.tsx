@@ -2,6 +2,7 @@ import { TextAttributes, type RGBA } from "@opentui/core"
 import { createSignal, For, Show, type JSX, type ParentProps } from "solid-js"
 import { selectedForeground, tint, useTheme } from "../context/theme"
 import { useHover } from "./hover"
+import { t } from "../i18n"
 
 export function PageHeader(props: { title: string; subtitle?: string; right?: JSX.Element }) {
   const { theme } = useTheme()
@@ -134,7 +135,7 @@ function HintItem(props: { item: Hint }) {
       onMouseOut={() => setHover(false)}
       onMouseUp={() => run()?.()}
     >
-      <span style={{ fg: theme.text }}>{props.item[0]}</span> {props.item[1]}
+      <span style={{ fg: theme.text }}>{props.item[0]}</span> {t(props.item[1])}
     </text>
   )
 }

@@ -66,6 +66,7 @@ Es bleibt eine Terminal-App und läuft weiterhin auf dem opencode-Harness: diese
 - **Token-Statistiken** — lokale und Cloud-Tokens getrennt gezählt, Verbrauchsrate, Tagesprognose und was dir lokale Modelle sparen.
 - **Tastatur und Maus** — `alt+1` … `alt+8` für die Seiten und `ctrl+p` für alle Befehle; klicke auf Navigation, Buttons, Zeilen, Checkboxen und Tastenhinweise; scrolle Listen und den Kalender mit dem Mausrad.
 - **Durchgehend ASCII** — Logo, Anzeigen und Ringdiagramme sind mit Blockzeichen des Terminals gezeichnet.
+- **In deiner Sprache** — die Oberfläche gibt es in 22 Sprachen, denselben wie diese README. OpenWork folgt der Systemsprache, oder wähle eine unter **Einstellungen → Allgemein → Sprache**; die Agenten schreiben dann auch Posteingangsnachrichten, Aufgaben und Antworten darin.
 
 ### Screenshots
 

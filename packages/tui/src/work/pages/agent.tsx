@@ -21,6 +21,7 @@ import { usePageKeys, usePressed } from "../keys"
 import { spaceColor } from "../palette"
 import { toolLabel } from "../tool-label"
 import { runTokens } from "../stats"
+import { t } from "../../i18n"
 
 export function AgentPage(props: { deploymentID: string }) {
   const work = useWork()
@@ -89,7 +90,11 @@ export function AgentPage(props: { deploymentID: string }) {
     const current = run()
     if (!current) return "  no runs yet"
     const provider = current.providerID ? ` · ${current.providerID}` : ""
-    return `  ${index() === 0 ? "last run" : "run"} #${current.number} · ${clock(current.time.started)} · ${tokens(runTokens(current))} tokens · ${money(current.cost)}${provider}`
+    const label =
+      index() === 0
+        ? t("last run #{number}", { number: current.number })
+        : t("run #{number}", { number: current.number })
+    return `  ${label} · ${clock(current.time.started)} · ${t("{count} tokens", { count: tokens(runTokens(current)) })} · ${money(current.cost)}${provider}`
   })
 
   const older = () => setIndex((value) => Math.min(runs().length - 1, value + 1))
@@ -103,23 +108,27 @@ export function AgentPage(props: { deploymentID: string }) {
     void work.update(props.deploymentID, { status: deployment()?.status === "paused" ? "active" : "paused" })
 
   const remove = async () => {
-    const ok = await DialogConfirm.show(dialog, "Remove agent", `Remove "${deployment()?.title}" and its run history?`)
+    const ok = await DialogConfirm.show(
+      dialog,
+      t("Remove agent"),
+      t('Remove "{title}" and its run history?', { title: deployment()?.title }),
+    )
     if (!ok) return
     await work.remove(props.deploymentID)
     route.navigate({ type: "work", page: "agents" })
   }
 
   usePageKeys(() => [
-    { key: "r", desc: "Run now", run: () => void work.run(props.deploymentID) },
-    { key: "e", desc: "Edit agent", run: () => void edit(props.deploymentID) },
-    { key: "p", desc: "Pause or resume", run: togglePause },
-    { key: "m", desc: "Move to a space", run: () => void move(props.deploymentID) },
-    { key: "x", desc: "Remove agent", run: () => void remove() },
-    { key: "o", desc: "Open run transcript", run: transcript },
-    { key: "left,h", desc: "Older run", run: older },
-    { key: "right,l", desc: "Newer run", run: newer },
-    { key: "c", desc: "Ask about this agent", run: () => promptRef.current?.focus() },
-    { key: "escape", desc: "Back", run: back },
+    { key: "r", desc: t("Run now"), run: () => void work.run(props.deploymentID) },
+    { key: "e", desc: t("Edit agent"), run: () => void edit(props.deploymentID) },
+    { key: "p", desc: t("Pause or resume"), run: togglePause },
+    { key: "m", desc: t("Move to a space"), run: () => void move(props.deploymentID) },
+    { key: "x", desc: t("Remove agent"), run: () => void remove() },
+    { key: "o", desc: t("Open run transcript"), run: transcript },
+    { key: "left,h", desc: t("Older run"), run: older },
+    { key: "right,l", desc: t("Newer run"), run: newer },
+    { key: "c", desc: t("Ask about this agent"), run: () => promptRef.current?.focus() },
+    { key: "escape", desc: t("Back"), run: back },
   ])
 
   return (
@@ -127,7 +136,7 @@ export function AgentPage(props: { deploymentID: string }) {
       when={deployment()}
       fallback={
         <box padding={2}>
-          <text fg={theme.textMuted}>This agent no longer exists.</text>
+          <text fg={theme.textMuted}>{t("This agent no longer exists.")}</text>
         </box>
       }
     >
@@ -138,17 +147,17 @@ export function AgentPage(props: { deploymentID: string }) {
             <text flexShrink={0}> </text>
             <text flexGrow={1} wrapMode="none">
               <span style={{ fg: spaceColor(theme, space()?.color) }}>◆ </span>
-              <span style={{ fg: theme.textMuted }}>Agent: </span>
+              <span style={{ fg: theme.textMuted }}>{t("Agent: ")}</span>
               <span style={{ fg: theme.text, bold: true }}>{agent().title} </span>
               <span style={{ fg: theme.background, bg: running() ? theme.warning : theme.textMuted }}>
                 {` ${running() ? "running" : agent().status === "paused" ? "paused" : kind(agent().schedule)} `}
               </span>
             </text>
             <box flexDirection="row" gap={1} flexShrink={0}>
-              <Button label="✎ Edit" onClick={() => void edit(agent().id)} />
-              <Button label="◆ Move" onClick={() => void move(agent().id)} />
-              <Button label={agent().status === "paused" ? "▶ Resume" : "◼ Pause"} onClick={togglePause} />
-              <Button label="▷ Run now" active onClick={() => void work.run(agent().id)} />
+              <Button label={t("✎ Edit")} onClick={() => void edit(agent().id)} />
+              <Button label={t("◆ Move")} onClick={() => void move(agent().id)} />
+              <Button label={agent().status === "paused" ? t("▶ Resume") : t("◼ Pause")} onClick={togglePause} />
+              <Button label={t("▷ Run now")} active onClick={() => void work.run(agent().id)} />
             </box>
           </box>
           <text fg={theme.textMuted} wrapMode="word" flexShrink={0}>
@@ -157,8 +166,10 @@ export function AgentPage(props: { deploymentID: string }) {
           <text fg={theme.textMuted} wrapMode="none" flexShrink={0}>
             {[
               schedule(agent().schedule),
-              `last run ${ago(agent().lastRunAt, work.now())}`,
-              agent().status === "paused" ? "paused" : `next ${until(agent().nextRunAt, work.now())}`,
+              t("last run {when}", { when: ago(agent().lastRunAt, work.now()) }),
+              agent().status === "paused"
+                ? t("paused")
+                : t("next {when}", { when: until(agent().nextRunAt, work.now()) }),
               ACCESS[agent().access],
               ...(agent().skill ? [`skill: ${agent().skill}`] : []),
             ].join(" · ")}
@@ -169,12 +180,12 @@ export function AgentPage(props: { deploymentID: string }) {
           <box height={1} flexShrink={0} />
           <box flexDirection="row" flexShrink={0} gap={2}>
             <text flexGrow={1} wrapMode="none">
-              <span style={{ fg: theme.text, bold: true }}>AGENT ACTIVITY</span>
+              <span style={{ fg: theme.text, bold: true }}>{t("AGENT ACTIVITY")}</span>
               <span style={{ fg: theme.textMuted }}>{activity()}</span>
             </text>
             <box flexDirection="row" flexShrink={0}>
               <text fg={theme.textMuted} wrapMode="none" flexShrink={0}>
-                runs{" "}
+                {t("runs")}{" "}
               </text>
               <For each={strip()}>
                 {(item) => {
@@ -231,16 +242,20 @@ export function AgentPage(props: { deploymentID: string }) {
             </For>
             <Show when={run() && parts().length === 0}>
               <text fg={run()?.status === "error" ? theme.error : theme.textMuted} wrapMode="word">
-                {run()?.error ?? run()?.summary ?? (run()?.status === "running" ? "Working…" : "No activity recorded.")}
+                {run()?.error ??
+                  run()?.summary ??
+                  (run()?.status === "running" ? t("Working…") : t("No activity recorded."))}
               </text>
             </Show>
             <box height={1} />
             <text fg={theme.textMuted} attributes={TextAttributes.ITALIC}>
               {running()
-                ? "Running now — results land here and in your inbox."
+                ? t("Running now — results land here and in your inbox.")
                 : agent().status === "paused"
-                  ? "Paused. Press p to resume or r to run it once."
-                  : `Waiting for next run — ${until(agent().nextRunAt, work.now())}. Ask about this agent's work below.`}
+                  ? t("Paused. Press p to resume or r to run it once.")
+                  : t("Waiting for next run — {until}. Ask about this agent's work below.", {
+                      until: until(agent().nextRunAt, work.now()),
+                    })}
             </text>
           </scrollbox>
           <box flexShrink={0} paddingTop={1}>
@@ -251,7 +266,7 @@ export function AgentPage(props: { deploymentID: string }) {
                   autoFocus={false}
                   ref={(ref) => promptRef.set(ref)}
                   onSubmit={() => route.navigate({ type: "session", sessionID })}
-                  placeholders={{ normal: ["Ask about this agent's work", "What changed since the last run?"] }}
+                  placeholders={{ normal: [t("Ask about this agent's work"), t("What changed since the last run?")] }}
                 />
               )}
             </Show>
@@ -301,8 +316,8 @@ function Activity(props: { part: Part; step: number; steps: number; onClick: () 
         >
           <ToolStep part={tool()} />
           <text fg={theme.textMuted} wrapMode="none">
-            <span style={{ fg: theme.borderActive }}>▸ Step </span>
-            {`  action ${props.step} of ${props.steps}`}
+            <span style={{ fg: theme.borderActive }}>{t("▸ Step ")}</span>
+            {t("  action {step} of {steps}", { step: props.step, steps: props.steps })}
           </text>
         </box>
       )}

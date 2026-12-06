@@ -66,6 +66,7 @@ Nó vẫn là ứng dụng terminal và vẫn chạy trên harness của opencod
 - **Thống kê token** — token cục bộ và đám mây được tính riêng, tốc độ tiêu thụ, dự báo theo ngày và số tiền mô hình cục bộ giúp bạn tiết kiệm.
 - **Bàn phím và chuột** — `alt+1` … `alt+8` cho các trang và `ctrl+p` cho mọi lệnh; nhấp vào điều hướng, nút, hàng, ô đánh dấu và gợi ý phím; cuộn danh sách và lịch bằng con lăn.
 - **ASCII từ đầu đến cuối** — logo, đồng hồ đo và biểu đồ vòng được vẽ bằng ký tự khối của terminal.
+- **Bằng ngôn ngữ của bạn** — giao diện có 22 ngôn ngữ, giống như README này. OpenWork theo ngôn ngữ của hệ thống, hoặc chọn một ngôn ngữ trong **Cài đặt → Chung → Ngôn ngữ**; khi đó các tác tử cũng viết tin nhắn hộp thư, việc cần làm và câu trả lời bằng ngôn ngữ đó.
 
 ### Ảnh chụp màn hình
 

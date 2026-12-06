@@ -66,6 +66,7 @@ Det er stadig en terminal-app og kører stadig på opencode-harnessen: de samme 
 - **Token-statistik** — lokale og cloud-tokens talt hver for sig, forbrugshastighed, en dagsprognose og hvad lokale modeller sparer dig.
 - **Tastatur og mus** — `alt+1` … `alt+8` til siderne og `ctrl+p` til alle kommandoer; klik på navigation, knapper, rækker, afkrydsningsfelter og tastetips; rul i lister og kalenderen med hjulet.
 - **ASCII hele vejen** — logoet, målerne og ringdiagrammerne er tegnet med terminalens blokketegn.
+- **På dit sprog** — brugerfladen findes på 22 sprog, de samme som denne README. OpenWork følger systemets sprog, eller vælg et under **Indstillinger → Generelt → Sprog**; agenterne skriver så også indbakkebeskeder, opgaver og svar på det.
 
 ### Skærmbilleder
 

@@ -18,6 +18,7 @@ import { errorMessage } from "../util/error"
 import { DialogSessionDeleteFailed } from "./dialog-session-delete-failed"
 import { useCommandShortcut } from "../keymap"
 import { useEvent } from "../context/event"
+import { t } from "../i18n"
 
 type SessionListFilter = { scope?: "project"; path?: string }
 
@@ -110,7 +111,7 @@ export function DialogSessionList() {
           result = await sdk.client.experimental.workspace.create({ type: selection.workspaceType, branch: null })
         } catch (err) {
           toast.show({
-            title: "Failed to create workspace",
+            title: t("Failed to create workspace"),
             message: errorMessage(err),
             variant: "error",
           })
@@ -119,7 +120,7 @@ export function DialogSessionList() {
         const workspace = result?.data
         if (!workspace) {
           toast.show({
-            title: "Failed to create workspace",
+            title: t("Failed to create workspace"),
             message: errorMessage(result?.error ?? "no response"),
             variant: "error",
           })
@@ -154,7 +155,7 @@ export function DialogSessionList() {
           if (result.error) {
             toast.show({
               variant: "error",
-              title: "Failed to delete workspace",
+              title: t("Failed to delete workspace"),
               message: errorMessage(result.error),
             })
             return false
@@ -243,7 +244,7 @@ export function DialogSessionList() {
           ? () => <text fg={theme.accent}>{slot}</text>
           : undefined
       return {
-        title: isDeleting ? `Press ${deleteHint()} again to confirm` : x.title,
+        title: isDeleting ? t("Press {deleteHint} again to confirm", { deleteHint: deleteHint() }) : x.title,
         bg: isDeleting ? theme.error : undefined,
         value: x.id,
         category,
@@ -271,7 +272,7 @@ export function DialogSessionList() {
 
   return (
     <DialogSelect
-      title="Sessions"
+      title={t("Sessions")}
       options={options()}
       skipFilter={true}
       preserveSelection={true}
@@ -313,7 +314,7 @@ export function DialogSessionList() {
                   } else {
                     toast.show({
                       variant: "error",
-                      title: "Failed to delete session",
+                      title: t("Failed to delete session"),
                       message: errorMessage(result.error),
                     })
                   }
@@ -326,7 +327,7 @@ export function DialogSessionList() {
                 } else {
                   toast.show({
                     variant: "error",
-                    title: "Failed to delete session",
+                    title: t("Failed to delete session"),
                     message: errorMessage(err),
                   })
                 }

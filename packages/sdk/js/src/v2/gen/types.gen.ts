@@ -3872,6 +3872,10 @@ export type WorkDefaults = {
    * Run new agents once right after they are deployed
    */
   runOnDeploy: boolean
+  /**
+   * Language agents write their inbox messages, summaries and replies in, by its English name
+   */
+  language?: string
 }
 
 export type WorkColor = "purple" | "yellow" | "blue" | "green" | "pink" | "cyan" | "orange"
@@ -4112,6 +4116,10 @@ export type WorkPauseInput = {
 export type WorkDefaultsPatch = {
   access?: WorkAccess
   runOnDeploy?: boolean
+  /**
+   * English name of a language; empty for English
+   */
+  language?: string
 }
 
 export type WorkDemoInput = {

@@ -20,6 +20,7 @@ import { ACCESS, ago, clock, day, truncate, until } from "../format"
 import { step, useFollowSelection, usePageKeys, usePressed, useRowClick } from "../keys"
 import { spaceColor } from "../palette"
 import { useShellInset } from "../shell"
+import { t, tn } from "../../i18n"
 
 type Section = "agenda" | "todos" | "inbox" | "agents"
 const SECTIONS: ReadonlyArray<Section> = ["agenda", "todos", "inbox", "agents"]
@@ -86,15 +87,15 @@ export function DayPage() {
   }
 
   const addTodo = async () => {
-    const content = await DialogPrompt.show(dialog, "New todo", { placeholder: "Book a table for Friday" })
+    const content = await DialogPrompt.show(dialog, t("New todo"), { placeholder: t("Book a table for Friday") })
     dialog.clear()
     if (content?.trim()) await work.todo.add(content.trim())
   }
 
   const addEvent = async () => {
-    const value = await DialogPrompt.show(dialog, "New event", {
-      placeholder: "14:30 Call with Ana",
-      description: () => <text>Start time (HH:MM, today) followed by a title.</text>,
+    const value = await DialogPrompt.show(dialog, t("New event"), {
+      placeholder: t("14:30 Call with Ana"),
+      description: () => <text>{t("Start time (HH:MM, today) followed by a title.")}</text>,
     })
     dialog.clear()
     const match = value ? /^(\d{1,2})[:h](\d{2})\s+(.+)$/.exec(value.trim()) : undefined
@@ -161,10 +162,18 @@ export function DayPage() {
       dialog.replace(
         () => (
           <DialogSelect
-            title="Clear the Agent Inbox"
+            title={t("Clear the Agent Inbox")}
             options={[
-              ...(done > 0 ? [{ title: "Done messages", value: true, description: `${done} of ${all}` }] : []),
-              { title: "All messages", value: false, description: `${all}` },
+              ...(done > 0
+                ? [
+                    {
+                      title: t("Done messages"),
+                      value: true,
+                      description: t("{done} of {all}", { done: done, all: all }),
+                    },
+                  ]
+                : []),
+              { title: t("All messages"), value: false, description: `${all}` },
             ]}
             onSelect={(option) => resolve(option.value)}
           />
@@ -186,23 +195,27 @@ export function DayPage() {
   usePageKeys(() => [
     {
       key: "up,k",
-      desc: "Previous item",
+      desc: t("Previous item"),
       run: () => setSelection("index", (index) => step(index, -1, sizes()[selection.section])),
     },
     {
       key: "down,j",
-      desc: "Next item",
+      desc: t("Next item"),
       run: () => setSelection("index", (index) => step(index, 1, sizes()[selection.section])),
     },
-    { key: "tab,right,l", desc: "Next section", run: () => cycle(1) },
-    { key: "shift+tab,left,h", desc: "Previous section", run: () => cycle(-1) },
-    { key: "return", desc: "Open", run: open },
-    { key: "space", desc: "Mark done", run: toggle },
-    { key: "x", desc: "Remove", run: remove },
-    { key: "shift+x", desc: "Clear inbox", run: () => void clearInbox() },
-    { key: "n", desc: "New todo or event", run: () => void (selection.section === "agenda" ? addEvent() : addTodo()) },
-    { key: "a", desc: "Show agents", run: () => setShowAgents(!showAgents()) },
-    { key: "c", desc: "Chat about your day", run: () => promptRef.current?.focus() },
+    { key: "tab,right,l", desc: t("Next section"), run: () => cycle(1) },
+    { key: "shift+tab,left,h", desc: t("Previous section"), run: () => cycle(-1) },
+    { key: "return", desc: t("Open"), run: open },
+    { key: "space", desc: t("Mark done"), run: toggle },
+    { key: "x", desc: t("Remove"), run: remove },
+    { key: "shift+x", desc: t("Clear inbox"), run: () => void clearInbox() },
+    {
+      key: "n",
+      desc: t("New todo or event"),
+      run: () => void (selection.section === "agenda" ? addEvent() : addTodo()),
+    },
+    { key: "a", desc: t("Show agents"), run: () => setShowAgents(!showAgents()) },
+    { key: "c", desc: t("Chat about your day"), run: () => promptRef.current?.focus() },
   ])
 
   const followTodos = useFollowSelection("todo", () => (selection.section === "todos" ? selection.index : undefined))
@@ -214,7 +227,7 @@ export function DayPage() {
       <box flexDirection="row" flexShrink={0} paddingBottom={1}>
         <box flexGrow={1}>
           <text fg={theme.text} attributes={TextAttributes.BOLD}>
-            Your Day
+            {t("Your Day")}
           </text>
           <text fg={theme.textMuted}>{day(work.now())}</text>
         </box>
@@ -222,21 +235,25 @@ export function DayPage() {
           <Button
             label={
               work.state.paused
-                ? "◼ agents paused"
-                : `● ${deployments().filter((item) => item.status === "active").length} agents running`
+                ? t("◼ agents paused")
+                : tn(
+                    deployments().filter((item) => item.status === "active").length,
+                    "● {count} agent running",
+                    "● {count} agents running",
+                  )
             }
             fg={work.state.paused ? theme.warning : theme.text}
             onClick={() => route.navigate({ type: "work", page: "agents" })}
           />
           <Button
-            label={showAgents() ? "◧ Hide agents" : "◧ Show agents"}
+            label={showAgents() ? t("◧ Hide agents") : t("◧ Show agents")}
             onClick={() => setShowAgents(!showAgents())}
           />
         </box>
       </box>
       <box flexDirection="row" flexGrow={1} minHeight={0} gap={2}>
         <box width={left()} flexShrink={0} minHeight={0}>
-          <SectionTitle title="Your Agenda" />
+          <SectionTitle title={t("Your Agenda")} />
           <box height={1} flexShrink={0} />
           <For each={agenda()}>
             {(item, index) => (
@@ -258,7 +275,11 @@ export function DayPage() {
                     truncate(
                       item.spaceID
                         ? checkedIn(item.spaceID) > 0
-                          ? `Ready — ${checkedIn(item.spaceID)} agent${checkedIn(item.spaceID) === 1 ? "" : "s"} checked in`
+                          ? tn(
+                              checkedIn(item.spaceID),
+                              "Ready — {count} agent checked in",
+                              "Ready — {count} agents checked in",
+                            )
                           : "No agent checked in yet"
                         : "No agents attached",
                       left() - 6,
@@ -269,12 +290,12 @@ export function DayPage() {
           </For>
           <Show when={agenda().length === 0}>
             <text fg={theme.textMuted} flexShrink={0}>
-              Nothing on the agenda today.
+              {t("Nothing on the agenda today.")}
             </text>
           </Show>
-          <Action label="+ Add an event..." pad={false} onClick={() => void addEvent()} />
+          <Action label={t("+ Add an event...")} pad={false} onClick={() => void addEvent()} />
           <box height={1} flexShrink={0} />
-          <SectionTitle title="Your Todos" />
+          <SectionTitle title={t("Your Todos")} />
           <box height={1} flexShrink={0} />
           <scrollbox ref={followTodos} flexGrow={1} minHeight={0} verticalScrollbarOptions={{ visible: false }}>
             <For each={todos()}>
@@ -316,16 +337,16 @@ export function DayPage() {
                 </HoverRow>
               )}
             </For>
-            <Action label="+ Add a todo..." pad={false} onClick={() => void addTodo()} />
+            <Action label={t("+ Add a todo...")} pad={false} onClick={() => void addTodo()} />
           </scrollbox>
         </box>
         <box width={middle()} flexShrink={0} minHeight={0}>
           <SectionTitle
-            title="Agent Inbox"
-            meta={unread() > 0 ? `${unread()} unread` : "all caught up"}
+            title={t("Agent Inbox")}
+            meta={unread() > 0 ? t("{unread} unread", { unread: unread() }) : t("all caught up")}
             right={
               <Show when={inbox().length > 0}>
-                <Action label="✕ clear" onClick={() => void clearInbox()} />
+                <Action label={t("✕ clear")} onClick={() => void clearInbox()} />
               </Show>
             }
           />
@@ -357,7 +378,7 @@ export function DayPage() {
             </For>
             <Show when={inbox().length === 0}>
               <text fg={theme.textMuted} wrapMode="word">
-                Nothing yet. Deployed agents post here when you need to know something.
+                {t("Nothing yet. Deployed agents post here when you need to know something.")}
               </text>
             </Show>
           </scrollbox>
@@ -366,14 +387,24 @@ export function DayPage() {
               <Prompt
                 autoFocus={false}
                 ref={(ref) => promptRef.set(ref)}
-                placeholders={{ normal: ["Chat about your day", "What should I focus on first?"] }}
+                placeholders={{ normal: [t("Chat about your day"), t("What should I focus on first?")] }}
               />
             </HomeSessionDestinationProvider>
           </box>
         </box>
         <Show when={agentsVisible()}>
           <box width={right()} flexShrink={0} minHeight={0}>
-            <SectionTitle title="Agents" meta={`${deployments().length} agents · ${running()} running now`} />
+            <SectionTitle
+              title={t("Agents")}
+              meta={tn(
+                deployments().length,
+                "{count} agent · {running} running now",
+                "{count} agents · {running} running now",
+                {
+                  running: running(),
+                },
+              )}
+            />
             <box height={1} flexShrink={0} />
             <scrollbox ref={followAgents} flexGrow={1} minHeight={0} verticalScrollbarOptions={{ visible: false }}>
               <For each={groups()}>
@@ -383,12 +414,10 @@ export function DayPage() {
                       <text flexGrow={1} wrapMode="none">
                         <span style={{ fg: spaceColor(theme, group.space?.color) }}>◆ </span>
                         <span style={{ fg: theme.text, bold: true }}>
-                          {truncate(group.space?.name ?? "No space", right() - 12)}
+                          {truncate(group.space?.name ?? t("No space"), right() - 12)}
                         </span>
                       </text>
-                      <text
-                        fg={theme.textMuted}
-                      >{`${group.agents.length} agent${group.agents.length === 1 ? "" : "s"}`}</text>
+                      <text fg={theme.textMuted}>{tn(group.agents.length, "{count} agent", "{count} agents")}</text>
                     </box>
                     <Show when={group.space?.goal}>
                       <text fg={theme.textMuted} wrapMode="none">
@@ -414,7 +443,7 @@ export function DayPage() {
               </For>
               <Show when={groups().length === 0}>
                 <text fg={theme.textMuted} wrapMode="word">
-                  No agents yet. Press ctrl+x d or type /deploy to deploy one.
+                  {t("No agents yet. Press ctrl+x d or type /deploy to deploy one.")}
                 </text>
               </Show>
             </scrollbox>
@@ -457,7 +486,8 @@ function InboxRow(props: {
   const agent = () => props.agent ?? "OpenWork"
   // Columns left for "agent · title" after the checkbox, dot, separator, time and the selected row's delete button.
   const room = () => Math.max(16, props.width - 18 - (props.selected ? 9 : 0))
-  const agentWidth = () => Math.min(agent().length, Math.max(10, room() - props.message.title.length))
+  const agentWidth = () =>
+    Math.min(Bun.stringWidth(agent()), Math.max(10, room() - Bun.stringWidth(props.message.title)))
   return (
     <HoverRow id={props.id} paddingBottom={1} selected={props.selected} onClick={props.onClick}>
       <box flexDirection="row">
@@ -483,7 +513,7 @@ function InboxRow(props: {
         </text>
         <Show when={props.selected}>
           <Action
-            label=" ✕ delete"
+            label={t(" ✕ delete")}
             pad={false}
             stop
             fg={theme.error}
@@ -526,12 +556,14 @@ function AgentRow(props: {
     <HoverRow id={props.id} paddingLeft={2} paddingTop={1} selected={props.selected} onClick={props.onClick}>
       <text wrapMode="none">
         <span style={{ fg: status().fg }}>{status().icon} </span>
-        <span style={{ fg: theme.textMuted }}>Agent: </span>
-        <span style={{ fg: theme.text }}>{truncate(props.agent.title, props.width - 12)}</span>
+        <span style={{ fg: theme.textMuted }}>{t("Agent: ")}</span>
+        <span style={{ fg: theme.text }}>
+          {truncate(props.agent.title, props.width - 5 - Bun.stringWidth(t("Agent: ")))}
+        </span>
       </text>
       <box flexDirection="row" paddingLeft={2}>
         <text fg={props.run?.status === "error" ? theme.error : theme.textMuted} wrapMode="none" flexGrow={1}>
-          {truncate(summary(), props.width - 8 - timing().length)}
+          {truncate(summary(), props.width - 8 - Bun.stringWidth(timing()))}
         </text>
         <text fg={props.run?.status === "running" ? theme.warning : theme.textMuted} flexShrink={0}>
           {timing()}
@@ -540,12 +572,12 @@ function AgentRow(props: {
       <Show when={props.agent.skill}>
         <text fg={theme.textMuted} wrapMode="none" paddingLeft={2}>
           <span style={{ fg: theme.success }}>✓ </span>
-          {"skill: " + props.agent.skill}
+          {t("skill: {name}", { name: props.agent.skill })}
         </text>
       </Show>
       <text fg={theme.textMuted} wrapMode="none" paddingLeft={2}>
         <span style={{ fg: theme.success }}>✓ </span>
-        {"permissions: " + ACCESS[props.agent.access]}
+        {t("permissions: {access}", { access: ACCESS[props.agent.access] })}
       </text>
     </HoverRow>
   )

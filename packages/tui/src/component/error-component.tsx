@@ -6,6 +6,7 @@ import { useClipboard } from "../context/clipboard"
 import { InstallationVersion } from "@opencode-ai/core/installation/version"
 import { useExit } from "../context/exit"
 import { describeOS, describeTerminal } from "../util/system"
+import { t } from "../i18n"
 
 export function ErrorComponent(props: { error: Error; reset: () => void; mode?: "dark" | "light" }) {
   const term = useTerminalDimensions()
@@ -108,10 +109,10 @@ export function ErrorComponent(props: { error: Error; reset: () => void; mode?: 
         {/* Headline */}
         <box flexDirection="column" alignItems="center" flexShrink={0}>
           <text attributes={TextAttributes.BOLD} fg={colors.text}>
-            OpenWork crashed
+            {t("OpenWork crashed")}
           </text>
           <Show when={showSubtext()}>
-            <text fg={colors.muted}>An unexpected error stopped the session.</text>
+            <text fg={colors.muted}>{t("An unexpected error stopped the session.")}</text>
           </Show>
         </box>
 
@@ -121,7 +122,7 @@ export function ErrorComponent(props: { error: Error; reset: () => void; mode?: 
           border
           borderStyle="rounded"
           borderColor={colors.error}
-          title=" Error "
+          title={t(" Error ")}
           titleColor={colors.error}
           paddingLeft={2}
           paddingRight={2}
@@ -168,7 +169,7 @@ export function ErrorComponent(props: { error: Error; reset: () => void; mode?: 
           border
           borderStyle="rounded"
           borderColor={colors.borderSubtle}
-          title=" Stack trace "
+          title={t(" Stack trace ")}
           titleColor={colors.muted}
           bottomTitle=" ↑↓ scroll "
           bottomTitleAlignment="right"
@@ -189,10 +190,13 @@ export function ErrorComponent(props: { error: Error; reset: () => void; mode?: 
           <box flexDirection="column" alignItems="center" flexShrink={0}>
             <text fg={colors.muted}>
               {copied()
-                ? "Report copied — paste it into a new GitHub issue."
-                : "Copy the report and open a GitHub issue to help us fix this."}
+                ? t("Report copied — paste it into a new GitHub issue.")
+                : t("Copy the report and open a GitHub issue to help us fix this.")}
             </text>
-            <text fg={colors.muted}>OpenWork {InstallationVersion}</text>
+            <text fg={colors.muted}>
+              {t("OpenWork ")}
+              {InstallationVersion}
+            </text>
           </box>
         </Show>
       </box>

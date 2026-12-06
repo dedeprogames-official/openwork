@@ -3,6 +3,7 @@ import { DialogSelect } from "../ui/dialog-select"
 import { useDialog, type DialogContext } from "../ui/dialog"
 import { useToast } from "../ui/toast"
 import { useWork } from "./context"
+import { t } from "../i18n"
 
 type Work = ReturnType<typeof useWork>
 type Space = { id: string; name: string }
@@ -19,9 +20,9 @@ export async function chooseSpace(dialog: DialogContext, work: Work, title: stri
           title={title}
           current={current ?? ""}
           options={[
-            { title: "No space", value: "", description: "keep it on its own" },
+            { title: t("No space"), value: "", description: t("keep it on its own") },
             ...work.state.spaces.map((item) => ({ title: item.name, value: item.id, description: item.goal })),
-            { title: "New space…", value: "new", description: "group agents around a goal" },
+            { title: t("New space…"), value: "new", description: t("group agents around a goal") },
           ]}
           onSelect={(option) => resolve(option.value)}
         />
@@ -32,7 +33,7 @@ export async function chooseSpace(dialog: DialogContext, work: Work, title: stri
   if (picked === undefined) return undefined
   if (picked === "") return null
   if (picked !== "new") return work.state.spaces.find((item) => item.id === picked)
-  const name = await DialogPrompt.show(dialog, "New space", { placeholder: "Beach date - Half Moon Bay" })
+  const name = await DialogPrompt.show(dialog, t("New space"), { placeholder: t("Beach date - Half Moon Bay") })
   if (!name?.trim()) return undefined
   return work.space.create({ name: name.trim() })
 }
@@ -45,7 +46,7 @@ export function useMoveToSpace() {
   return async (deploymentID: string) => {
     const agent = work.state.deployments.find((item) => item.id === deploymentID)
     if (!agent) return
-    const space = await chooseSpace(dialog, work, `Move "${agent.title}" to`, agent.spaceID)
+    const space = await chooseSpace(dialog, work, t('Move "{title}" to', { title: agent.title }), agent.spaceID)
     dialog.clear()
     if (space !== undefined) await move(agent, space)
   }
@@ -64,11 +65,11 @@ export function useMoveIntoSpace() {
       dialog.replace(
         () => (
           <DialogSelect
-            title={`Move an agent to ${space.name}`}
+            title={t("Move an agent to {name}", { name: space.name })}
             options={others.map((item) => ({
               title: item.title,
               value: item.id,
-              description: work.state.spaces.find((other) => other.id === item.spaceID)?.name ?? "no space",
+              description: work.state.spaces.find((other) => other.id === item.spaceID)?.name ?? t("no space"),
             }))}
             onSelect={(option) => resolve(option.value)}
           />
@@ -91,7 +92,9 @@ function useMove() {
     if (!moved) return
     toast.show({
       variant: "success",
-      message: space ? `Moved "${agent.title}" to ${space.name}` : `"${agent.title}" no longer belongs to a space`,
+      message: space
+        ? t('Moved "{title}" to {name}', { title: agent.title, name: space.name })
+        : t('"{title}" no longer belongs to a space', { title: agent.title }),
     })
   }
 }

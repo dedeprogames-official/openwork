@@ -10,13 +10,13 @@ describe("agent templates", () => {
       const blanks = [...item.task.matchAll(/\{(\w+)\}/g)].map((match) => match[1]).toSorted()
       expect(item.asks.map((ask) => ask.key).toSorted()).toEqual(blanks)
       const answers = Object.fromEntries(item.asks.map((ask) => [ask.key, ask.placeholder]))
-      expect(fill(item, answers)).not.toMatch(/\{\w+\}/)
+      expect(fill(item.task, answers)).not.toMatch(/\{\w+\}/)
     },
   )
 
   test("fill keeps a blank that was not answered", () => {
     const watch = TEMPLATES.find((item) => item.id === "watch-page")!
-    expect(fill(watch, { url: "https://example.com" })).toBe(
+    expect(fill(watch.task, { url: "https://example.com" })).toBe(
       "Open https://example.com and check {what}. Post to my inbox only when it changed since the last run, saying what changed.",
     )
   })

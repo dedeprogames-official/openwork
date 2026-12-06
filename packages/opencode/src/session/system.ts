@@ -155,7 +155,8 @@ const layer = Layer.effect(
           ? (yield* work.run.list(deployment.id, 4)).filter((run) => run.id !== owner?.runID).slice(0, 3)
           : []
         const space = deployment?.spaceID ? yield* work.space.get(deployment.spaceID) : undefined
-        return WorkPrompt.context({ memories, deployment, runs, space })
+        const language = (yield* work.defaults()).language
+        return WorkPrompt.context({ memories, deployment, runs, space, language })
       }),
     })
   }),

@@ -32,6 +32,8 @@ export function context(input: {
   readonly deployment?: Work.Deployment
   readonly runs?: ReadonlyArray<Work.Run>
   readonly space?: Work.Space
+  /** The language the user reads OpenWork in, by its English name; nothing for English. */
+  readonly language?: string
 }) {
   const memory = input.memories.length
     ? [
@@ -63,7 +65,11 @@ export function context(input: {
         "</openwork_agent>",
       ].join("\n")
     : undefined
-  const parts = [memory, agent].filter((part): part is string => part !== undefined)
+  const language =
+    input.language && input.language !== "English"
+      ? `Write inbox messages, run summaries, todos, agenda items and replies to the user in ${input.language}, unless the user writes to you in another language.`
+      : undefined
+  const parts = [memory, agent, language].filter((part): part is string => part !== undefined)
   if (parts.length === 0) return
   return parts.join("\n\n")
 }

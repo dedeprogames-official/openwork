@@ -13,6 +13,7 @@ import { useMoveIntoSpace } from "../dialog-space"
 import { ago, clock, schedule, truncate, until } from "../format"
 import { step, useFollowSelection, usePageKeys, usePressed, useRowClick } from "../keys"
 import { spaceColor } from "../palette"
+import { t } from "../../i18n"
 
 export function SpacesPage(props: { spaceID?: string }) {
   const work = useWork()
@@ -40,9 +41,9 @@ export function SpacesPage(props: { spaceID?: string }) {
   }
 
   const create = async () => {
-    const name = await DialogPrompt.show(dialog, "New space", { placeholder: "Launch prep" })
+    const name = await DialogPrompt.show(dialog, t("New space"), { placeholder: t("Launch prep") })
     if (!name?.trim()) return dialog.clear()
-    const goal = await DialogPrompt.show(dialog, "Goal", { placeholder: "ship the launch without surprises" })
+    const goal = await DialogPrompt.show(dialog, t("Goal"), { placeholder: t("ship the launch without surprises") })
     await work.space.create({ name: name.trim(), ...(goal?.trim() ? { goal: goal.trim() } : {}) })
     dialog.clear()
   }
@@ -55,26 +56,30 @@ export function SpacesPage(props: { spaceID?: string }) {
   const remove = async () => {
     const current = space()
     if (!current) return
-    const ok = await DialogConfirm.show(dialog, "Remove space", `Remove "${current.name}"? Its agents stay deployed.`)
+    const ok = await DialogConfirm.show(
+      dialog,
+      t("Remove space"),
+      t('Remove "{name}"? Its agents stay deployed.', { name: current.name }),
+    )
     if (ok) await work.space.remove(current.id)
   }
 
   usePageKeys(() => [
-    { key: "up,k", desc: "Previous space", run: () => setSelected((index) => step(index, -1, spaces().length)) },
-    { key: "down,j", desc: "Next space", run: () => setSelected((index) => step(index, 1, spaces().length)) },
-    { key: "n", desc: "New space", run: () => void create() },
-    { key: "d", desc: "Deploy an agent", run: () => void deploy() },
-    { key: "m", desc: "Move an agent here", run: moveHere },
-    { key: "x", desc: "Remove space", run: () => void remove() },
-    { key: "return", desc: "Open first agent", run: openFirst },
+    { key: "up,k", desc: t("Previous space"), run: () => setSelected((index) => step(index, -1, spaces().length)) },
+    { key: "down,j", desc: t("Next space"), run: () => setSelected((index) => step(index, 1, spaces().length)) },
+    { key: "n", desc: t("New space"), run: () => void create() },
+    { key: "d", desc: t("Deploy an agent"), run: () => void deploy() },
+    { key: "m", desc: t("Move an agent here"), run: moveHere },
+    { key: "x", desc: t("Remove space"), run: () => void remove() },
+    { key: "return", desc: t("Open first agent"), run: openFirst },
   ])
 
   return (
     <box flexGrow={1} minHeight={0} paddingLeft={2} paddingRight={2} paddingTop={1}>
       <PageHeader
-        title="Spaces"
-        subtitle="Group agents around a goal, an event or a client."
-        right={<Button label="+ New space" active onClick={() => void create()} />}
+        title={t("Spaces")}
+        subtitle={t("Group agents around a goal, an event or a client.")}
+        right={<Button label={t("+ New space")} active onClick={() => void create()} />}
       />
       <box flexDirection="row" flexGrow={1} minHeight={0} gap={3}>
         <scrollbox ref={follow} width={44} flexShrink={0} verticalScrollbarOptions={{ visible: false }}>
@@ -92,7 +97,9 @@ export function SpacesPage(props: { spaceID?: string }) {
                     <span style={{ fg: theme.text, bold: true }}>{truncate(item.name, 32)}</span>
                   </text>
                   <text fg={theme.textMuted}>
-                    {`${work.state.deployments.filter((agent) => agent.spaceID === item.id).length} agents`}
+                    {t("{length} agents", {
+                      length: work.state.deployments.filter((agent) => agent.spaceID === item.id).length,
+                    })}
                   </text>
                 </box>
                 <Show when={item.goal}>
@@ -104,7 +111,7 @@ export function SpacesPage(props: { spaceID?: string }) {
             )}
           </For>
           <Show when={spaces().length === 0}>
-            <Empty>No spaces yet. Press n to create one, or /demo to load an example workspace.</Empty>
+            <Empty>{t("No spaces yet. Press n to create one, or /demo to load an example workspace.")}</Empty>
           </Show>
         </scrollbox>
         <box flexGrow={1} minHeight={0}>
@@ -115,10 +122,10 @@ export function SpacesPage(props: { spaceID?: string }) {
                   {"◆ " + current().name}
                 </text>
                 <text fg={theme.textMuted} wrapMode="word">
-                  {current().goal ?? "No goal yet."}
+                  {current().goal ?? t("No goal yet.")}
                 </text>
                 <box height={1} />
-                <SectionTitle title="Agents" meta={`${agents().length}`} />
+                <SectionTitle title={t("Agents")} meta={`${agents().length}`} />
                 <For each={agents()}>
                   {(agent) => (
                     <HoverRow
@@ -144,15 +151,15 @@ export function SpacesPage(props: { spaceID?: string }) {
                   )}
                 </For>
                 <Show when={agents().length === 0}>
-                  <Empty>No agents in this space yet.</Empty>
+                  <Empty>{t("No agents in this space yet.")}</Empty>
                 </Show>
                 <box height={1} flexShrink={0} />
-                <Action label="+ Deploy an agent..." pad={false} onClick={() => void deploy()} />
+                <Action label={t("+ Deploy an agent...")} pad={false} onClick={() => void deploy()} />
                 <Show when={work.state.deployments.some((item) => item.spaceID !== current().id)}>
-                  <Action label="+ Move an agent here..." pad={false} onClick={moveHere} />
+                  <Action label={t("+ Move an agent here...")} pad={false} onClick={moveHere} />
                 </Show>
                 <box height={1} />
-                <SectionTitle title="On the agenda" />
+                <SectionTitle title={t("On the agenda")} />
                 <For each={events()}>
                   {(event) => (
                     <text fg={theme.text}>
@@ -162,7 +169,7 @@ export function SpacesPage(props: { spaceID?: string }) {
                   )}
                 </For>
                 <Show when={events().length === 0}>
-                  <Empty>Nothing scheduled for this space.</Empty>
+                  <Empty>{t("Nothing scheduled for this space.")}</Empty>
                 </Show>
               </>
             )}

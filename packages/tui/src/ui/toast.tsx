@@ -4,6 +4,7 @@ import { useTheme } from "../context/theme"
 import { useTerminalDimensions } from "@opentui/solid"
 import { SplitBorder } from "./border"
 import { TextAttributes } from "@opentui/core"
+import { t } from "../i18n"
 export type ToastOptions = {
   title?: string
   message: string
@@ -77,7 +78,7 @@ function init() {
         })
       toast.show({
         variant: "error",
-        message: "An unknown error has occurred",
+        message: t("An unknown error has occurred"),
       })
     },
     get currentToast(): ToastOptions | null {

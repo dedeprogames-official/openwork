@@ -15,6 +15,7 @@ import { useEvent } from "../context/event"
 import { useKV } from "../context/kv"
 import { useSDK } from "../context/sdk"
 import { useToast } from "../ui/toast"
+import { LOCALES, resolve, setLocale, t, tn } from "../i18n"
 
 const empty: WorkState = {
   now: 0,
@@ -92,6 +93,19 @@ export const { use: useWork, provider: WorkProvider } = createSimpleContext({
 
     void refresh()
 
+    const language = { applied: false }
+    createEffect(() => {
+      if (!kv.ready || !store.loaded || language.applied) return
+      language.applied = true
+      const setting = kv.get("language", "auto")
+      const code = resolve(setting)
+      void setLocale(code)
+      const english = LOCALES.find((item) => item.code === code)?.english ?? "English"
+      const wanted = english === "English" ? undefined : english
+      if (store.state.defaults.language !== wanted)
+        void sdk.client.work.defaults({ workDefaultsPatch: { language: wanted ?? "" } }).catch(() => undefined)
+    })
+
     // A newer release is looked up once a day at start, and announced once per version.
     createEffect(() => {
       if (!kv.ready || update.checked) return
@@ -106,7 +120,7 @@ export const { use: useWork, provider: WorkProvider } = createSimpleContext({
       kv.set("update_announced", found.latest)
       toast.show({
         variant: "info",
-        message: `OpenWork v${found.latest} is available: open Settings to update`,
+        message: t("OpenWork v{latest} is available: open Settings to update", { latest: found.latest }),
         duration: 8000,
       })
     })
@@ -115,7 +129,7 @@ export const { use: useWork, provider: WorkProvider } = createSimpleContext({
       if (stopped)
         toast.show({
           variant: "info",
-          message: "OpenWork took over the agents that ran in the background while it was closed",
+          message: t("OpenWork took over the agents that ran in the background while it was closed"),
         })
     })
     const unsubscribe = event.on("work.updated", schedule)
@@ -166,7 +180,7 @@ export const { use: useWork, provider: WorkProvider } = createSimpleContext({
             if (result)
               toast.show({
                 variant: "success",
-                message: `Removed ${result.removed} message${result.removed === 1 ? "" : "s"}`,
+                message: tn(Number(result.removed), "Removed {count} message", "Removed {count} messages"),
               })
             return result
           }),
@@ -197,6 +211,17 @@ export const { use: useWork, provider: WorkProvider } = createSimpleContext({
 export type WorkContext = ReturnType<typeof useWork>
 
 const DAY = 24 * 60 * 60 * 1000
+
+/**
+ * Shows the interface in a language and tells the server, so agents (also those running while OpenWork is closed)
+ * write to the user in it.
+ */
+export async function applyLanguage(setting: unknown, work: { defaults: (patch: WorkDefaultsPatch) => unknown }) {
+  const code = resolve(setting)
+  await setLocale(code)
+  const english = LOCALES.find((item) => item.code === code)?.english ?? "English"
+  await work.defaults({ language: english === "English" ? "" : english })
+}
 
 export function message(error: unknown) {
   if (error && typeof error === "object" && "message" in error && typeof error.message === "string")

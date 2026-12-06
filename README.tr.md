@@ -66,6 +66,7 @@ Hâlâ bir terminal uygulamasıdır ve hâlâ opencode harness'i üzerinde çal�
 - **Token istatistikleri** — yerel ve bulut token'ları ayrı sayılır, tüketim hızı, günlük tahmin ve yerel modellerin sana ne kadar kazandırdığı.
 - **Klavye ve fare** — sayfalar için `alt+1` … `alt+8`, tüm komutlar için `ctrl+p`; gezinmeye, düğmelere, satırlara, onay kutularına ve tuş ipuçlarına tıkla; listeleri ve takvimi tekerlekle kaydır.
 - **Baştan sona ASCII** — logo, göstergeler ve halka grafikler terminalin blok karakterleriyle çizilir.
+- **Kendi dilinde** — arayüz, bu README ile aynı 22 dilde gelir. OpenWork sistem dilini izler ya da **Ayarlar → Genel → Dil** altından birini seç; ajanlar da gelen kutusu mesajlarını, yapılacakları ve yanıtları o dilde yazar.
 
 ### Ekran görüntüleri
 
