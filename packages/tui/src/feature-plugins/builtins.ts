@@ -9,6 +9,7 @@ import SidebarMcp from "./sidebar/mcp"
 import SidebarTodo from "./sidebar/todo"
 import DiffViewer from "./system/diff-viewer"
 import Notifications from "./system/notifications"
+import WorkNotifications from "./system/work-notifications"
 import PluginManager from "./system/plugins"
 import WhichKey from "./system/which-key"
 
@@ -30,6 +31,7 @@ export function createBuiltinPlugins(options: { experimentalEventSystem: boolean
     { ...SidebarFiles, enabled: false },
     SidebarFooter,
     Notifications,
+    WorkNotifications,
     PluginManager,
     WhichKey,
     DiffViewer,

@@ -3,6 +3,7 @@ import { UI } from "../ui"
 import * as prompts from "@clack/prompts"
 import { Installation } from "../../installation"
 import { InstallationVersion } from "@opencode-ai/core/installation/version"
+import { WorkBackground } from "@opencode-ai/core/work/background"
 
 export const UpgradeCommand = {
   command: "upgrade [target]",
@@ -52,9 +53,13 @@ export const UpgradeCommand = {
     }
 
     prompts.log.info(`From ${InstallationVersion} → ${target}`)
+    // Agents running in the background hold the binary open (Windows will not replace it); they restart afterwards.
+    const background = await WorkBackground.stopAndWait()
+    if (background) prompts.log.info("Paused the agents running in the background")
     const spinner = prompts.spinner()
     spinner.start("Upgrading...")
     const err = await Installation.upgrade(method, target).catch((err) => err)
+    if (background) WorkBackground.start()
     if (err) {
       spinner.stop("Upgrade failed", 1)
       if (err instanceof Installation.UpgradeFailedError) {

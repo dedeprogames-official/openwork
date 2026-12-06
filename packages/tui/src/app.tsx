@@ -34,6 +34,7 @@ import { ProjectProvider, useProject } from "./context/project"
 import { EditorContextProvider } from "./context/editor"
 import { useEvent } from "./context/event"
 import { createOpencodeClient } from "@opencode-ai/sdk/v2"
+import { WorkBackground } from "@opencode-ai/core/work/background"
 import { SDKProvider, useSDK } from "./context/sdk"
 import { StartupLoading } from "./component/startup-loading"
 import { SyncProvider, useSync } from "./context/sync"
@@ -385,7 +386,22 @@ export const run = Effect.fn("Tui.run")(function* (input: TuiInput) {
   })
   yield* Effect.promise(() => saveIntegrations(input))
   if (result.upgrade) yield* Effect.promise(upgradeAfterExit)
+  // After an upgrade, so the agents run on the new binary.
+  yield* Effect.promise(() => keepAgentsRunning(input, global.state))
 })
+
+/** With "Keep agents running when closed" on, hands the scheduled agents to a background process. */
+async function keepAgentsRunning(input: TuiInput, state: string) {
+  const kv: unknown = await Bun.file(path.join(state, "kv.json"))
+    .json()
+    .catch(() => undefined)
+  if (!kv || typeof kv !== "object" || !("work_background" in kv) || kv.work_background !== true) return
+  const client = createOpencodeClient({ baseUrl: input.url, fetch: input.fetch, headers: input.headers })
+  const work = await client.work.state({ signal: AbortSignal.timeout(5000) }).catch(() => undefined)
+  const scheduled = work?.data?.deployments.some((item) => item.status === "active" && item.schedule.type !== "manual")
+  if (!work?.data || work.data.paused || !scheduled) return
+  WorkBackground.start()
+}
 
 /**
  * Integrations added in OpenWork are kept in its database while it runs; closing is when they are written to the

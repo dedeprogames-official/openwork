@@ -38,7 +38,7 @@ const TICK = Duration.seconds(5)
 const RUN_TIMEOUT = Duration.minutes(15)
 const CONCURRENCY = 3
 
-const layer = Layer.effect(
+export const layer = Layer.effect(
   Service,
   Effect.gen(function* () {
     const work = yield* Work.Service

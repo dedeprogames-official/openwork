@@ -66,6 +66,20 @@ test("Settings offers a newer release and closes OpenWork to install it", async 
   await app.closed
 }, 60_000)
 
+test("a newer release is announced at start, at most once a day", async () => {
+  await resetTuiState()
+  const app = await boot({ current: "0.2.5", latest: "0.3.0", available: true })
+  await until(app.setup, (frame) => frame.includes("OpenWork v0.3.0 is available: open Settings to update"))
+  await app.stop()
+
+  // The next start, within a day, does not ask GitHub again.
+  const again = await boot({ current: "0.2.5", latest: "0.3.0", available: true })
+  await Bun.sleep(1500)
+  await again.setup.flush()
+  expect(again.setup.captureCharFrame()).not.toContain("is available: open Settings")
+  await again.stop()
+}, 60_000)
+
 async function boot(version: WorkVersion = { current: "local", available: false }) {
   const setup = await createTestRenderer({ width: 160, height: 45, useThread: false })
   const core = await import("@opentui/core")

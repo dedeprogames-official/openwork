@@ -67,6 +67,25 @@ Inside the TUI:
 The scheduler runs inside the opencode server process (3 runs at a time, claims are atomic so several processes
 never run the same agent twice). Set `OPENCODE_DISABLE_WORK_SCHEDULER=1` to turn it off.
 
+## Working with agents
+
+- **Deploy**: `/deploy`, ctrl+x d or **+ Create Agent** start from a template (morning briefing, watch a web page,
+  track a price, news digest, meeting prep, review my notes, tidy up Downloads, GitHub issues and PRs, daily reminder)
+  or from your own one-line description. A template asks only for its blanks (a city, a URL, a topic) and suggests a
+  schedule, an access level and sometimes a folder, all of which you can change before it is created.
+- **Edit**: on an agent's page press `e` or **✎ Edit** (or `/edit` from anywhere) to change its name, task, schedule,
+  access, folder, space, model or skill. Its runs and chat stay; a new schedule counts from now.
+- **Keep them running when OpenWork is closed**: turn on **Settings → Agents → Keep agents running when closed**.
+  Closing OpenWork then starts a hidden `openwork background` process that runs only the scheduler (it opens no
+  network port). Opening OpenWork stops it and takes over; it also stops for `openwork upgrade` and starts again after.
+  It does not start by itself after a restart of the computer. `openwork background --stop` stops it from a terminal.
+- **Notifications**: when an agent posts to the Agent Inbox or a run fails, OpenWork shows a system notification
+  (when the terminal is not focused) and plays a sound. **Settings → General** chooses all messages, only important
+  ones (the default) or none, and whether failed runs notify. Nothing notifies while OpenWork is closed: those
+  messages are waiting, unread, when it opens.
+- **Updates**: once a day at start OpenWork checks for a newer release; it says so once per version and the ⚙ in the
+  sidebar turns to the warning color until you update from Settings.
+
 ## What OpenWork keeps between restarts
 
 Closing OpenWork (or a crash) loses nothing you would expect to come back:
@@ -98,7 +117,12 @@ Closing OpenWork (or a crash) loses nothing you would expect to come back:
 ## Adding an integration
 
 Integrations are MCP servers. You do not have to edit `opencode.json` to add one: open **Settings → Integrations** and
-press **+ Add** (top right), or use **+ Add** / `n` on the Integrations page. OpenWork asks, one question at a time:
+press **+ Add** (top right), or use **+ Add** / `n` on the Integrations page.
+
+The first list offers popular servers ready to go: Files (a folder you choose), Memory graph, Browser (Playwright),
+GitHub (a personal access token), Hugging Face (optional token), Notion and Linear (they sign in through the browser:
+run `openwork mcp auth notion` or `openwork mcp auth linear` once) and Context7. Only their blanks are asked for. For
+any other server choose **Custom…**, and OpenWork asks, one question at a time:
 
 1. a name (letters, numbers, `-` and `_`; the server's tools are listed under it),
 2. whether it is a **remote server** (a URL) or a **local command** (a program started on this computer),

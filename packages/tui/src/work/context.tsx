@@ -7,10 +7,12 @@ import type {
   WorkState,
   WorkVersion,
 } from "@opencode-ai/sdk/v2"
-import { createSignal, onCleanup } from "solid-js"
+import { WorkBackground } from "@opencode-ai/core/work/background"
+import { createEffect, createSignal, onCleanup } from "solid-js"
 import { createStore, reconcile } from "solid-js/store"
 import { createSimpleContext } from "../context/helper"
 import { useEvent } from "../context/event"
+import { useKV } from "../context/kv"
 import { useSDK } from "../context/sdk"
 import { useToast } from "../ui/toast"
 
@@ -38,11 +40,23 @@ export const { use: useWork, provider: WorkProvider } = createSimpleContext({
     const sdk = useSDK()
     const event = useEvent()
     const toast = useToast()
+    const kv = useKV()
     const [store, setStore] = createStore({ state: empty, loaded: false })
     const [now, setNow] = createSignal(Date.now())
     const [version, setVersion] = createSignal<WorkVersion>()
     const timer = { refresh: undefined as ReturnType<typeof setTimeout> | undefined }
     const update = { checked: false }
+
+    const checkVersion = () => {
+      if (update.checked) return
+      update.checked = true
+      void sdk.client.work
+        .version()
+        .then((result) => {
+          if (result.data) setVersion(result.data)
+        })
+        .catch(() => undefined)
+    }
 
     const refresh = () =>
       sdk.client.work
@@ -77,6 +91,33 @@ export const { use: useWork, provider: WorkProvider } = createSimpleContext({
         })
 
     void refresh()
+
+    // A newer release is looked up once a day at start, and announced once per version.
+    createEffect(() => {
+      if (!kv.ready || update.checked) return
+      const last = kv.get("update_checked_at", 0)
+      if (typeof last === "number" && Date.now() - last < DAY) return
+      kv.set("update_checked_at", Date.now())
+      checkVersion()
+    })
+    createEffect(() => {
+      const found = version()
+      if (!found?.available || !found.latest || kv.get("update_announced") === found.latest) return
+      kv.set("update_announced", found.latest)
+      toast.show({
+        variant: "info",
+        message: `OpenWork v${found.latest} is available: open Settings to update`,
+        duration: 8000,
+      })
+    })
+    // This process schedules the agents now; one left running in the background since OpenWork closed steps down.
+    void WorkBackground.stop().then((stopped) => {
+      if (stopped)
+        toast.show({
+          variant: "info",
+          message: "OpenWork took over the agents that ran in the background while it was closed",
+        })
+    })
     const unsubscribe = event.on("work.updated", schedule)
     // Agents may run in another OpenWork process; poll so its runs still show up here.
     const poll = setInterval(() => void refresh(), 15_000)
@@ -99,16 +140,7 @@ export const { use: useWork, provider: WorkProvider } = createSimpleContext({
       refresh,
       /** Installed and newest version, once `checkVersion` has asked GitHub. */
       version,
-      checkVersion: () => {
-        if (update.checked) return
-        update.checked = true
-        void sdk.client.work
-          .version()
-          .then((result) => {
-            if (result.data) setVersion(result.data)
-          })
-          .catch(() => undefined)
-      },
+      checkVersion,
       pause: (paused: boolean) =>
         act(sdk.client.work.pause({ workPauseInput: { paused } }), paused ? "Agents paused" : "Agents resumed"),
       demo: (directory: string) => act(sdk.client.work.demo({ workDemoInput: { directory } })),
@@ -163,6 +195,8 @@ export const { use: useWork, provider: WorkProvider } = createSimpleContext({
 })
 
 export type WorkContext = ReturnType<typeof useWork>
+
+const DAY = 24 * 60 * 60 * 1000
 
 export function message(error: unknown) {
   if (error && typeof error === "object" && "message" in error && typeof error.message === "string")

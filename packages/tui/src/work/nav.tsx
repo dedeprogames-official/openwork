@@ -151,6 +151,9 @@ export function WorkNav(props: { collapsed: boolean; onToggle: () => void }) {
         <Action
           label={props.collapsed ? "⚙ " : "⚙"}
           pad={!props.collapsed}
+          // A newer release waits in Settings.
+          fg={work.version()?.available ? theme.warning : undefined}
+          bold={work.version()?.available}
           base={theme.backgroundPanel}
           onClick={() => openSettings()}
         />

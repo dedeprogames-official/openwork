@@ -224,9 +224,9 @@ test("OpenWork pages respond to the mouse", async () => {
     await mouse.click("M-3")
     await setup.waitForFrame((frame) => frame.includes("make tonight easy"))
     await mouse.click("+ Deploy an agent...")
-    await setup.waitForFrame((frame) => frame.includes("Say what it should do"))
+    await setup.waitForFrame((frame) => frame.includes("Describe it yourself…") && frame.includes("Morning briefing"))
     await setup.mockMouse.click(2, 44)
-    await setup.waitForFrame((frame) => !frame.includes("Say what it should do"))
+    await setup.waitForFrame((frame) => !frame.includes("Describe it yourself…"))
 
     // Your Day: the selected inbox message has a delete button, and the inbox header clears the inbox.
     await mouse.click("M-1")
