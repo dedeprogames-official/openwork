@@ -12,6 +12,7 @@ import { abbreviateHome } from "../../runtime"
 import { DialogConfirm } from "../../ui/dialog-confirm"
 import { useDialog } from "../../ui/dialog"
 import { useWork } from "../context"
+import { useEditAgent } from "../dialog-edit-agent"
 import { useMoveToSpace } from "../dialog-space"
 import { Button, Hints } from "../components"
 import { Action, hoverFill, useHover } from "../hover"
@@ -29,6 +30,7 @@ export function AgentPage(props: { deploymentID: string }) {
   const dialog = useDialog()
   const promptRef = usePromptRef()
   const move = useMoveToSpace()
+  const edit = useEditAgent()
   const paths = useTuiPaths()
   const { theme } = useTheme()
   const [runs, setRuns] = createSignal<WorkRun[]>([])
@@ -109,6 +111,7 @@ export function AgentPage(props: { deploymentID: string }) {
 
   usePageKeys(() => [
     { key: "r", desc: "Run now", run: () => void work.run(props.deploymentID) },
+    { key: "e", desc: "Edit agent", run: () => void edit(props.deploymentID) },
     { key: "p", desc: "Pause or resume", run: togglePause },
     { key: "m", desc: "Move to a space", run: () => void move(props.deploymentID) },
     { key: "x", desc: "Remove agent", run: () => void remove() },
@@ -142,6 +145,7 @@ export function AgentPage(props: { deploymentID: string }) {
               </span>
             </text>
             <box flexDirection="row" gap={1} flexShrink={0}>
+              <Button label="✎ Edit" onClick={() => void edit(agent().id)} />
               <Button label="◆ Move" onClick={() => void move(agent().id)} />
               <Button label={agent().status === "paused" ? "▶ Resume" : "◼ Pause"} onClick={togglePause} />
               <Button label="▷ Run now" active onClick={() => void work.run(agent().id)} />
@@ -260,6 +264,7 @@ export function AgentPage(props: { deploymentID: string }) {
                 ["←→", "runs"],
                 ["o", "transcript", transcript],
                 ["c", "ask", () => promptRef.current?.focus()],
+                ["e", "edit", () => void edit(props.deploymentID)],
                 ["m", "move", () => void move(props.deploymentID)],
                 ["x", "remove", () => void remove()],
                 ["esc", "back", back],

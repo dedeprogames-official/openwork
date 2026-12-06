@@ -99,6 +99,9 @@ test("an integration is added from Settings, connects at once, and is written to
     expect(setup.captureCharFrame()).toContain("Add an integration…")
     // The last "+ Add" on screen is the button; the others belong to the page behind the dialog.
     await mouse.click("+ Add", -1)
+    // Popular servers come first; Enter on the first row adds any other server.
+    await frameUntil(setup, (frame) => frame.includes("Custom…") && frame.includes("Popular servers"))
+    setup.mockInput.pressEnter()
     await frameUntil(setup, (frame) => frame.includes("A short name for it"))
 
     // A bad name is refused on the same screen and asked again.

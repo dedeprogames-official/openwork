@@ -13,6 +13,7 @@ import { abbreviateHome } from "../runtime"
 import { useWork } from "./context"
 import { chooseSpace } from "./dialog-space"
 import { ACCESS, schedule as label } from "./format"
+import { fill, TEMPLATES, type Template } from "./templates"
 
 /**
  * Instant deploy: describe the agent in one line ("check the beach cam every 10m"), then press enter through
@@ -28,64 +29,31 @@ export function useDeploy() {
   const toast = useToast()
 
   return async (initial?: string) => {
-    const text = initial?.trim()
-      ? initial.trim()
-      : await DialogPrompt.show(dialog, "Deploy an agent", {
-          placeholder: "Check the Half Moon Bay cam every 10m and tell me if it's sunny",
-          description: () => (
-            <text>Say what it should do and when: "every 10m", "hourly", "every morning at 8", "at 5pm" or "now".</text>
-          ),
-        })
-    if (!text?.trim()) return dialog.clear()
-    const parsed = WorkSchedule.parse(text, Date.now())
+    const parsed = initial?.trim() ? fromText(initial.trim()) : await start(dialog)
+    if (!parsed) return dialog.clear()
 
-    const cwd = sdk.directory ?? paths.cwd
-    const folders = Array.from(new Set([cwd, ...work.state.deployments.map((item) => item.directory)])).slice(0, 8)
-    const folder = await choose<string>(dialog, "Where should it work?", [
-      ...folders.map((item, index) => ({
-        title: abbreviateHome(item, paths.home),
-        value: item,
-        description: index === 0 ? "current folder" : "used by other agents",
-      })),
-      { title: "Other folder…", value: "", description: "type a path" },
-    ])
-    if (folder === undefined) return
-    const directory = folder
-      ? folder
-      : await DialogPrompt.show(dialog, "Folder", { placeholder: cwd, value: cwd }).then((value) =>
-          value?.trim() ? path.resolve(cwd, value.trim()) : undefined,
-        )
+    const directory = await chooseFolder(dialog, {
+      title: "Where should it work?",
+      cwd: sdk.directory ?? paths.cwd,
+      home: paths.home,
+      known: work.state.deployments.map((item) => item.directory),
+      ...(parsed.folder === "downloads" ? { current: path.join(paths.home, "Downloads"), note: "suggested" } : {}),
+    })
     if (!directory) return dialog.clear()
 
     const space = await chooseSpace(dialog, work, "Space")
     if (space === undefined) return dialog.clear()
     const spaceID = space?.id
 
-    const when = await choose<WorkDeployment["schedule"]>(dialog, `When should "${parsed.title}" run?`, [
-      { title: label(parsed.schedule), value: parsed.schedule, description: "from your description" },
-      ...[
-        { type: "interval" as const, every: 10 * 60_000 },
-        { type: "interval" as const, every: 60 * 60_000 },
-        { type: "daily" as const, at: "08:00" },
-        { type: "once" as const, at: Date.now() },
-        { type: "manual" as const },
-      ]
-        .filter((item) => label(item) !== label(parsed.schedule))
-        .map((item) => ({ title: label(item), value: item })),
-    ])
+    const when = await choose(
+      dialog,
+      `When should "${parsed.title}" run?`,
+      scheduleChoices(parsed.schedule, parsed.note),
+    )
     if (when === undefined) return
 
     // The default from Settings comes first, so Enter keeps it.
-    const preferred = work.state.defaults.access
-    const access = await choose<WorkAccess>(
-      dialog,
-      "What may it do?",
-      [
-        { title: ACCESS.read, value: "read" as const, description: "read files, browse the web, post to your inbox" },
-        { title: ACCESS.write, value: "write" as const, description: "also create and edit files in its folder" },
-        { title: ACCESS.full, value: "full" as const, description: "every tool you allow, including shell commands" },
-      ].toSorted((a, b) => Number(b.value === preferred) - Number(a.value === preferred)),
-    )
+    const access = await choose(dialog, "What may it do?", accessChoices(parsed.access ?? work.state.defaults.access))
     if (access === undefined) return
     dialog.clear()
 
@@ -103,6 +71,109 @@ export function useDeploy() {
     toast.show({ variant: "success", message: `Deployed "${deployment.title}" · ${label(deployment.schedule)}` })
     route.navigate({ type: "work", page: "agent", id: deployment.id })
   }
+}
+
+type Schedule = WorkDeployment["schedule"]
+type Draft = {
+  title: string
+  task: string
+  schedule: Schedule
+  note: string
+  access?: WorkAccess
+  folder?: Template["folder"]
+}
+
+/** A template, or the one-line description the deploy flow has always taken. Undefined when dismissed. */
+async function start(dialog: DialogContext): Promise<Draft | undefined> {
+  const template = await choose<Template | null>(dialog, "Deploy an agent", [
+    { title: "Describe it yourself…", value: null, description: "say what it should do and when, in one line" },
+    ...TEMPLATES.map((item) => ({
+      title: item.title,
+      value: item,
+      description: item.description,
+      category: "Templates",
+    })),
+  ])
+  if (template === undefined) return
+  if (template === null) {
+    const text = await DialogPrompt.show(dialog, "Deploy an agent", {
+      placeholder: "Check the Half Moon Bay cam every 10m and tell me if it's sunny",
+      description: () => (
+        <text>Say what it should do and when: "every 10m", "hourly", "every morning at 8", "at 5pm" or "now".</text>
+      ),
+    })
+    return text?.trim() ? fromText(text.trim()) : undefined
+  }
+  const answers: Record<string, string> = {}
+  for (const ask of template.asks) {
+    const answer = await DialogPrompt.show(dialog, ask.title, { placeholder: ask.placeholder })
+    if (!answer?.trim()) return
+    answers[ask.key] = answer.trim()
+  }
+  return {
+    title: template.title,
+    task: fill(template, answers),
+    schedule: template.schedule,
+    note: "suggested",
+    access: template.access,
+    folder: template.folder,
+  }
+}
+
+function fromText(text: string): Draft {
+  const parsed = WorkSchedule.parse(text, Date.now())
+  return { title: parsed.title, task: parsed.task, schedule: parsed.schedule, note: "from your description" }
+}
+
+/** The schedules people pick most, with `first` on top so Enter keeps it. */
+export function scheduleChoices(first: Schedule, note: string): DialogSelectOption<Schedule>[] {
+  return [
+    { title: label(first), value: first, description: note },
+    ...[
+      { type: "interval" as const, every: 10 * 60_000 },
+      { type: "interval" as const, every: 60 * 60_000 },
+      { type: "daily" as const, at: "08:00" },
+      { type: "once" as const, at: Date.now() },
+      { type: "manual" as const },
+    ]
+      .filter((item) => label(item) !== label(first))
+      .map((item) => ({ title: label(item), value: item })),
+  ]
+}
+
+/** The three access levels, `first` on top. */
+export function accessChoices(first: WorkAccess): DialogSelectOption<WorkAccess>[] {
+  return [
+    { title: ACCESS.read, value: "read" as const, description: "read files, browse the web, post to your inbox" },
+    { title: ACCESS.write, value: "write" as const, description: "also create and edit files in its folder" },
+    { title: ACCESS.full, value: "full" as const, description: "every tool you allow, including shell commands" },
+  ].toSorted((a, b) => Number(b.value === first) - Number(a.value === first))
+}
+
+/** The current folder and the ones other agents use, or a typed path. Resolves undefined when dismissed. */
+export async function chooseFolder(
+  dialog: DialogContext,
+  input: { title: string; cwd: string; home: string; known: string[]; current?: string; note?: string },
+) {
+  const first = input.current ?? input.cwd
+  const folders = Array.from(new Set([first, input.cwd, ...input.known])).slice(0, 8)
+  const folder = await choose<string>(dialog, input.title, [
+    ...folders.map((item) => ({
+      title: abbreviateHome(item, input.home),
+      value: item,
+      description:
+        item === input.current
+          ? (input.note ?? "current")
+          : item === input.cwd
+            ? "current folder"
+            : "used by other agents",
+    })),
+    { title: "Other folder…", value: "", description: "type a path" },
+  ])
+  if (folder === undefined) return
+  if (folder) return folder
+  const typed = await DialogPrompt.show(dialog, "Folder", { placeholder: first, value: first })
+  return typed?.trim() ? path.resolve(input.cwd, typed.trim()) : undefined
 }
 
 export function choose<T>(dialog: DialogContext, title: string, options: DialogSelectOption<T>[]) {

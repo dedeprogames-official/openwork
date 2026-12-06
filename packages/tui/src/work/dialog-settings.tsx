@@ -513,6 +513,27 @@ export function useSettings() {
           ...flag("animations_enabled", true),
         },
         {
+          kind: "choice",
+          label: "Agent messages",
+          description: "Notify and play a sound when an agent posts to your inbox",
+          value: () => {
+            const value = kv.get("work_notify_messages", "important")
+            return value === "all" || value === "off" ? value : "important"
+          },
+          options: [
+            { value: "important", label: "Important only" },
+            { value: "all", label: "All" },
+            { value: "off", label: "Off" },
+          ],
+          set: (value) => kv.set("work_notify_messages", value),
+        },
+        {
+          kind: "toggle",
+          label: "Failed agent runs",
+          description: "Notify and play a sound when an agent's run fails",
+          ...flag("work_notify_failures", true),
+        },
+        {
           kind: "toggle",
           label: "Terminal title",
           description: "Show the current page or chat in the window title",
@@ -613,6 +634,12 @@ export function useSettings() {
           set: (value) => {
             if (value === "read" || value === "write" || value === "full") void work.defaults({ access: value })
           },
+        },
+        {
+          kind: "toggle",
+          label: "Keep agents running when closed",
+          description: "After you close OpenWork they go on in the background, until you open it or restart",
+          ...flag("work_background", false),
         },
         {
           kind: "toggle",

@@ -1,6 +1,7 @@
 import { TextAttributes } from "@opentui/core"
 import { For, Show } from "solid-js"
 import { Spinner } from "../component/spinner"
+import { useTuiPaths } from "../context/runtime"
 import { useSDK } from "../context/sdk"
 import { useSync } from "../context/sync"
 import { useTheme } from "../context/theme"
@@ -10,6 +11,7 @@ import { useDialog, type DialogContext } from "../ui/dialog"
 import { useToast } from "../ui/toast"
 import { message } from "./context"
 import { choose } from "./dialog-deploy"
+import { CATALOG, resolve, type CatalogEntry } from "./integration-catalog"
 import { checkName, checkUrl, mask, parsePair, splitCommand } from "./integration-input"
 
 /**
@@ -21,6 +23,7 @@ export function useIntegrations() {
   const sdk = useSDK()
   const sync = useSync()
   const toast = useToast()
+  const paths = useTuiPaths()
 
   const refresh = () =>
     sdk.client.mcp
@@ -39,6 +42,18 @@ export function useIntegrations() {
   /** Asks the questions in turn. Resolves true once the integration is saved, false if it was given up. */
   const add = async () => {
     const taken = new Set([...Object.keys(sync.data.mcp), ...(await existing()).map((item) => item.name)])
+    const preset = await choose<CatalogEntry | null>(dialog, "Add an integration", [
+      { title: "Custom…", value: null, description: "any MCP server: its URL or the command that starts it" },
+      ...CATALOG.filter((item) => !taken.has(item.name)).map((item) => ({
+        title: item.title,
+        value: item,
+        description: item.description,
+        category: "Popular servers",
+      })),
+    ])
+    if (preset === undefined) return false
+    if (preset) return addPreset(preset)
+
     const name = await ask(dialog, "Add an integration", {
       placeholder: "docs",
       lines: ["A short name for it. The tools it brings are listed under this name."],
@@ -69,9 +84,31 @@ export function useIntegrations() {
             },
           })
     if (!target) return false
+    return review(name, kind, target, [])
+  }
 
+  /** A popular server: only its blanks and token are asked for, then the same review as a custom one. */
+  const addPreset = async (entry: CatalogEntry) => {
+    const answers: Record<string, string> = {}
+    for (const item of entry.asks) {
+      const answer = await DialogPrompt.show(dialog, `${entry.title}: ${item.title}`, { placeholder: item.placeholder })
+      if (answer === null) return false
+      if (!answer.trim() && !item.optional) return false
+      if (answer.trim()) answers[item.key] = answer.trim()
+    }
+    const resolved = resolve(entry, answers, paths.home)
+    return review(entry.name, entry.type, resolved.target, resolved.headers)
+  }
+
+  /** Lists what will be saved, with optional headers or variables to add, until the user saves or gives up. */
+  const review = async (
+    name: string,
+    kind: "remote" | "local",
+    target: string,
+    initial: ReadonlyArray<readonly [string, string]>,
+  ) => {
     const pair = kind === "remote" ? "header" : "variable"
-    const extras: Array<readonly [string, string]> = []
+    const extras: Array<readonly [string, string]> = [...initial]
     for (;;) {
       const step = await choose<string>(dialog, `Add ${name}`, [
         { title: "Save and connect", value: "save", description: summary(kind, target, extras) },

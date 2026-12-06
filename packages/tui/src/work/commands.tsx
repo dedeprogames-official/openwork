@@ -8,7 +8,8 @@ import { OPENCODE_BASE_MODE, useBindings } from "../keymap"
 import { useDialog } from "../ui/dialog"
 import { useToast } from "../ui/toast"
 import { useWork } from "./context"
-import { useDeploy } from "./dialog-deploy"
+import { choose, useDeploy } from "./dialog-deploy"
+import { useEditAgent } from "./dialog-edit-agent"
 import { useSettings } from "./dialog-settings"
 import { PAGES } from "./nav"
 
@@ -41,6 +42,7 @@ export function useWorkCommands() {
   const data = useData()
   const [collapsed, setCollapsed] = useNavCollapsed()
   const openSettings = useSettings()
+  const edit = useEditAgent()
 
   useBindings(() => ({
     commands: [
@@ -64,6 +66,21 @@ export function useWorkCommands() {
         slashName: "deploy",
         slashArgs: (args: string) => void deploy(args),
         run: () => void deploy(),
+      },
+      {
+        name: "work.agent.edit",
+        title: "Edit an agent",
+        category: "OpenWork",
+        namespace: "palette",
+        slashName: "edit",
+        run: async () => {
+          const id = await choose(
+            dialog,
+            "Edit which agent?",
+            work.state.deployments.map((item) => ({ title: item.title, value: item.id, description: item.task })),
+          )
+          if (id) await edit(id)
+        },
       },
       {
         name: "work.pause",
