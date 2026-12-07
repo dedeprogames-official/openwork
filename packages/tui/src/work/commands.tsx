@@ -12,6 +12,7 @@ import { choose, useDeploy } from "./dialog-deploy"
 import { useEditAgent } from "./dialog-edit-agent"
 import { useSettings } from "./dialog-settings"
 import { PAGES } from "./nav"
+import { t } from "../i18n"
 
 export const workBindingCommands = [
   ...PAGES.map((item) => `work.page.${item.page}`),
@@ -48,8 +49,8 @@ export function useWorkCommands() {
     commands: [
       ...PAGES.map((item) => ({
         name: `work.page.${item.page}`,
-        title: `Go to ${item.label}`,
-        category: "OpenWork",
+        title: t("Go to {label}", { label: t(item.label) }),
+        category: t("OpenWork"),
         namespace: "palette",
         slashName: item.page,
         run: () => {
@@ -59,8 +60,8 @@ export function useWorkCommands() {
       })),
       {
         name: "work.deploy",
-        title: "Deploy an agent",
-        category: "OpenWork",
+        title: t("Deploy an agent"),
+        category: t("OpenWork"),
         namespace: "palette",
         suggested: true,
         slashName: "deploy",
@@ -69,14 +70,14 @@ export function useWorkCommands() {
       },
       {
         name: "work.agent.edit",
-        title: "Edit an agent",
-        category: "OpenWork",
+        title: t("Edit an agent"),
+        category: t("OpenWork"),
         namespace: "palette",
         slashName: "edit",
         run: async () => {
           const id = await choose(
             dialog,
-            "Edit which agent?",
+            t("Edit which agent?"),
             work.state.deployments.map((item) => ({ title: item.title, value: item.id, description: item.task })),
           )
           if (id) await edit(id)
@@ -84,8 +85,8 @@ export function useWorkCommands() {
       },
       {
         name: "work.pause",
-        title: work.state.paused ? "Resume agents" : "Pause agents",
-        category: "OpenWork",
+        title: work.state.paused ? t("Resume agents") : t("Pause agents"),
+        category: t("OpenWork"),
         namespace: "palette",
         slashName: "pause",
         run: () => {
@@ -95,8 +96,8 @@ export function useWorkCommands() {
       },
       {
         name: "work.settings",
-        title: "Open settings",
-        category: "OpenWork",
+        title: t("Open settings"),
+        category: t("OpenWork"),
         namespace: "palette",
         suggested: true,
         slashName: "settings",
@@ -104,8 +105,8 @@ export function useWorkCommands() {
       },
       {
         name: "work.nav.toggle",
-        title: "Toggle navigation",
-        category: "OpenWork",
+        title: t("Toggle navigation"),
+        category: t("OpenWork"),
         namespace: "palette",
         run: () => {
           setCollapsed(!collapsed())
@@ -114,8 +115,8 @@ export function useWorkCommands() {
       },
       {
         name: "work.demo",
-        title: "Load demo workspace",
-        category: "OpenWork",
+        title: t("Load demo workspace"),
+        category: t("OpenWork"),
         namespace: "palette",
         slashName: "demo",
         run: async () => {
@@ -126,7 +127,10 @@ export function useWorkCommands() {
           await data.location.skill.refresh().catch(() => undefined)
           toast.show({
             variant: "success",
-            message: `Loaded ${result.agents} demo agents in ${result.spaces} spaces. They start paused: /pause to let them run.`,
+            message: t("Loaded {agents} demo agents in {spaces} spaces. They start paused: /pause to let them run.", {
+              agents: result.agents,
+              spaces: result.spaces,
+            }),
             duration: 6000,
           })
           route.navigate({ type: "work", page: "day" })

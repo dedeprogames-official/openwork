@@ -13,6 +13,7 @@ import { message } from "./context"
 import { choose } from "./dialog-deploy"
 import { CATALOG, resolve, type CatalogEntry } from "./integration-catalog"
 import { checkName, checkUrl, mask, parsePair, splitCommand } from "./integration-input"
+import { t, tn } from "../i18n"
 
 /**
  * Add and remove integrations (MCP servers) without editing opencode.json. A new one is kept by OpenWork at once and
@@ -42,40 +43,44 @@ export function useIntegrations() {
   /** Asks the questions in turn. Resolves true once the integration is saved, false if it was given up. */
   const add = async () => {
     const taken = new Set([...Object.keys(sync.data.mcp), ...(await existing()).map((item) => item.name)])
-    const preset = await choose<CatalogEntry | null>(dialog, "Add an integration", [
-      { title: "Custom…", value: null, description: "any MCP server: its URL or the command that starts it" },
+    const preset = await choose<CatalogEntry | null>(dialog, t("Add an integration"), [
+      { title: t("Custom…"), value: null, description: t("any MCP server: its URL or the command that starts it") },
       ...CATALOG.filter((item) => !taken.has(item.name)).map((item) => ({
-        title: item.title,
+        title: t(item.title),
         value: item,
-        description: item.description,
-        category: "Popular servers",
+        description: t(item.description),
+        category: t("Popular servers"),
       })),
     ])
     if (preset === undefined) return false
     if (preset) return addPreset(preset)
 
-    const name = await ask(dialog, "Add an integration", {
+    const name = await ask(dialog, t("Add an integration"), {
       placeholder: "docs",
       lines: ["A short name for it. The tools it brings are listed under this name."],
       check: (value) => checkName(value, taken),
     })
     if (!name) return false
 
-    const kind = await choose<"remote" | "local">(dialog, `Where does ${name} run?`, [
-      { title: "Remote server", value: "remote", description: "connect to a URL, like https://mcp.example.com/mcp" },
-      { title: "Local command", value: "local", description: "start a program on this computer" },
+    const kind = await choose<"remote" | "local">(dialog, t("Where does {name} run?", { name: name }), [
+      {
+        title: t("Remote server"),
+        value: "remote",
+        description: t("connect to a URL, like https://mcp.example.com/mcp"),
+      },
+      { title: t("Local command"), value: "local", description: t("start a program on this computer") },
     ])
     if (!kind) return false
 
     const target =
       kind === "remote"
-        ? await ask(dialog, "Server URL", {
+        ? await ask(dialog, t("Server URL"), {
             placeholder: "https://mcp.example.com/mcp",
             lines: ["The address of the MCP server."],
             check: checkUrl,
           })
-        : await ask(dialog, "Command", {
-            placeholder: "npx -y @modelcontextprotocol/server-filesystem ~/Documents",
+        : await ask(dialog, t("Command"), {
+            placeholder: t("npx -y @modelcontextprotocol/server-filesystem ~/Documents"),
             lines: ["The command that starts the server. Put quotes around anything that has spaces."],
             check: (value) => {
               const words = splitCommand(value)
@@ -91,7 +96,9 @@ export function useIntegrations() {
   const addPreset = async (entry: CatalogEntry) => {
     const answers: Record<string, string> = {}
     for (const item of entry.asks) {
-      const answer = await DialogPrompt.show(dialog, `${entry.title}: ${item.title}`, { placeholder: item.placeholder })
+      const answer = await DialogPrompt.show(dialog, `${t(entry.title)}: ${t(item.title)}`, {
+        placeholder: t(item.placeholder),
+      })
       if (answer === null) return false
       if (!answer.trim() && !item.optional) return false
       if (answer.trim()) answers[item.key] = answer.trim()
@@ -110,20 +117,25 @@ export function useIntegrations() {
     const pair = kind === "remote" ? "header" : "variable"
     const extras: Array<readonly [string, string]> = [...initial]
     for (;;) {
-      const step = await choose<string>(dialog, `Add ${name}`, [
-        { title: "Save and connect", value: "save", description: summary(kind, target, extras) },
+      const step = await choose<string>(dialog, t("Add {name}", { name: name }), [
+        { title: t("Save and connect"), value: "save", description: summary(kind, target, extras) },
         {
-          title: kind === "remote" ? "Add a header…" : "Add an environment variable…",
+          title: kind === "remote" ? t("Add a header…") : t("Add an environment variable…"),
           value: "extra",
-          description: kind === "remote" ? "for an API key: Authorization: Bearer …" : "for an API key: API_KEY=…",
+          description:
+            kind === "remote" ? t("for an API key: Authorization: Bearer …") : t("for an API key: API_KEY=…"),
         },
-        ...extras.map(([key, value]) => ({ title: `Remove ${key}`, value: `remove:${key}`, description: mask(value) })),
+        ...extras.map(([key, value]) => ({
+          title: t("Remove {key}", { key: key }),
+          value: `remove:${key}`,
+          description: mask(value),
+        })),
       ])
       if (step === undefined) return false
 
       if (step === "extra") {
-        const line = await ask(dialog, kind === "remote" ? "Header" : "Environment variable", {
-          placeholder: kind === "remote" ? "Authorization: Bearer abc123" : "API_KEY=abc123",
+        const line = await ask(dialog, kind === "remote" ? t("Header") : t("Environment variable"), {
+          placeholder: kind === "remote" ? t("Authorization: Bearer abc123") : t("API_KEY=abc123"),
           lines: [
             kind === "remote"
               ? "Sent with every request to the server. Write it as Name: value."
@@ -158,7 +170,7 @@ export function useIntegrations() {
     const values = Object.fromEntries(extras)
     const hasValues = extras.length > 0
     const command = splitCommand(target) ?? []
-    dialog.replace(() => <Busy>{`Connecting ${name}…`}</Busy>)
+    dialog.replace(() => <Busy>{t("Connecting {name}…", { name: name })}</Busy>)
     const created = await sdk.client.work.integration
       .create({
         workIntegrationCreate:
@@ -188,19 +200,25 @@ export function useIntegrations() {
     if (status?.status === "connected")
       toast.show({
         variant: "success",
-        message: `${name} is connected. It is saved to opencode.json when OpenWork closes.`,
+        message: t("{name} is connected. It is saved to opencode.json when OpenWork closes.", { name: name }),
       })
     else if (status?.status === "needs_auth" || status?.status === "needs_client_registration")
       toast.show({
         variant: "warning",
         duration: 10000,
-        message: `${name} is saved but needs you to sign in. Run: openwork mcp auth ${name}`,
+        message: t("{name} is saved but needs you to sign in. Run: openwork mcp auth {name2}", {
+          name: name,
+          name2: name,
+        }),
       })
     else
       toast.show({
         variant: "warning",
         duration: 10000,
-        message: `${name} is saved but did not connect${status?.status === "failed" ? `: ${status.error}` : ""}`,
+        message: t("{name} is saved but did not connect{value}", {
+          name: name,
+          value: status?.status === "failed" ? `: ${status.error}` : "",
+        }),
       })
     return true
   }
@@ -208,12 +226,12 @@ export function useIntegrations() {
   const remove = async () => {
     const list = await existing()
     if (list.length === 0) {
-      toast.show({ variant: "info", message: "No integration was added in OpenWork or the global opencode.json" })
+      toast.show({ variant: "info", message: t("No integration was added in OpenWork or the global opencode.json") })
       return false
     }
     const name = await choose<string>(
       dialog,
-      "Remove an integration",
+      t("Remove an integration"),
       list.map((item) => ({
         title: item.name,
         value: item.name,
@@ -223,8 +241,8 @@ export function useIntegrations() {
     if (!name) return false
     const sure = await DialogConfirm.show(
       dialog,
-      `Remove ${name}?`,
-      "It is deleted from OpenWork and from your global opencode.json, and its tools stop being available.",
+      t("Remove {name}?", { name: name }),
+      t("It is deleted from OpenWork and from your global opencode.json, and its tools stop being available."),
     )
     if (!sure) return false
     const removed = await sdk.client.work.integration
@@ -237,7 +255,7 @@ export function useIntegrations() {
     await sdk.client.mcp.remove({ name }).catch(() => undefined)
     await refresh()
     dialog.clear()
-    toast.show({ variant: "success", message: `${name} was removed` })
+    toast.show({ variant: "success", message: t("{name} was removed", { name: name }) })
     return true
   }
 
@@ -267,8 +285,11 @@ async function ask(
 
 function summary(kind: "remote" | "local", target: string, extras: ReadonlyArray<readonly [string, string]>) {
   if (extras.length === 0) return target
-  const noun = kind === "remote" ? "header" : "variable"
-  return `${target} · ${extras.length} ${noun}${extras.length === 1 ? "" : "s"}`
+  const extra =
+    kind === "remote"
+      ? tn(extras.length, "{count} header", "{count} headers")
+      : tn(extras.length, "{count} variable", "{count} variables")
+  return `${target} · ${extra}`
 }
 
 function Lines(props: { lines: string[]; error?: string }) {
@@ -296,7 +317,7 @@ function Busy(props: { children: string }) {
   return (
     <box paddingLeft={2} paddingRight={2} paddingBottom={1} gap={1}>
       <text fg={theme.text} attributes={TextAttributes.BOLD}>
-        Add an integration
+        {t("Add an integration")}
       </text>
       <Spinner color={theme.textMuted}>{props.children}</Spinner>
     </box>

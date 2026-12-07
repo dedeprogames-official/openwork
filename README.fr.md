@@ -66,6 +66,7 @@ C'est toujours une application de terminal qui tourne sur le harness d'opencode 
 - **Statistiques de tokens** — tokens locaux et cloud comptés à part, rythme de consommation, projection quotidienne et économies grâce aux modèles locaux.
 - **Clavier et souris** — `alt+1` … `alt+8` pour les pages et `ctrl+p` pour toutes les commandes ; cliquez sur la navigation, les boutons, les lignes, les cases et les raccourcis ; faites défiler les listes et le calendrier à la molette.
 - **De l'ASCII partout** — le logo, les jauges et les graphiques en anneau sont dessinés avec des caractères de bloc du terminal.
+- **Dans votre langue** — l'interface existe en 22 langues, les mêmes que ce README. OpenWork suit la langue du système, ou choisissez-en une dans **Paramètres → Général → Langue** ; les agents y écrivent alors aussi les messages de la boîte de réception, les tâches et les réponses.
 
 ### Captures d'écran
 

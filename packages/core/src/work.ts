@@ -199,6 +199,7 @@ export const INTERRUPTED = "Interrupted: OpenWork stopped before this run finish
 const PAUSED = "paused"
 const DEFAULT_ACCESS = "default_access"
 const RUN_ON_DEPLOY = "run_on_deploy"
+const LANGUAGE = "language"
 const MCP_DISABLED = "mcp_disabled"
 const MCP_STAGED = "mcp_servers"
 const HOUR = 60 * 60 * 1000
@@ -254,9 +255,11 @@ const layer = Layer.effect(
     const defaults = Effect.fn("Work.defaults")(function* () {
       const access = yield* setting(DEFAULT_ACCESS)
       const runOnDeploy = yield* setting(RUN_ON_DEPLOY)
+      const language = yield* setting(LANGUAGE)
       return {
         access: Schema.is(Work.Access)(access) ? access : "read",
         runOnDeploy: typeof runOnDeploy === "boolean" ? runOnDeploy : true,
+        ...(typeof language === "string" && language ? { language } : {}),
       } satisfies Work.Defaults
     })
 
@@ -373,6 +376,7 @@ const layer = Layer.effect(
       setDefaults: Effect.fn("Work.setDefaults")(function* (patch: Work.DefaultsPatch) {
         if (patch.access !== undefined) yield* saveSetting(DEFAULT_ACCESS, patch.access)
         if (patch.runOnDeploy !== undefined) yield* saveSetting(RUN_ON_DEPLOY, patch.runOnDeploy)
+        if (patch.language !== undefined) yield* saveSetting(LANGUAGE, patch.language)
         return yield* defaults()
       }),
       integrations: {

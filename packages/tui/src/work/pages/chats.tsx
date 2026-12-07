@@ -10,6 +10,7 @@ import { step, useFollowSelection, usePageKeys, usePressed } from "../keys"
 import { useOpencodeKeymap } from "../../keymap"
 import { isWorkRun, workMeta } from "../session"
 import { HoverRow } from "../hover"
+import { t } from "../../i18n"
 
 export function ChatsPage() {
   const sync = useSync()
@@ -33,18 +34,18 @@ export function ChatsPage() {
   }
 
   usePageKeys(() => [
-    { key: "up,k", desc: "Previous chat", run: () => setSelected((index) => step(index, -1, sessions().length)) },
-    { key: "down,j", desc: "Next chat", run: () => setSelected((index) => step(index, 1, sessions().length)) },
-    { key: "return", desc: "Open chat", run: open },
-    { key: "n", desc: "New chat", run: () => route.navigate({ type: "home" }) },
+    { key: "up,k", desc: t("Previous chat"), run: () => setSelected((index) => step(index, -1, sessions().length)) },
+    { key: "down,j", desc: t("Next chat"), run: () => setSelected((index) => step(index, 1, sessions().length)) },
+    { key: "return", desc: t("Open chat"), run: open },
+    { key: "n", desc: t("New chat"), run: () => route.navigate({ type: "home" }) },
   ])
 
   return (
     <box flexGrow={1} minHeight={0} paddingLeft={2} paddingRight={2} paddingTop={1}>
       <PageHeader
-        title="Chats"
-        subtitle="Conversations with OpenWork. Agent runs live on their agent's page."
-        right={<Button label="+ New chat" active onClick={() => route.navigate({ type: "home" })} />}
+        title={t("Chats")}
+        subtitle={t("Conversations with OpenWork. Agent runs live on their agent's page.")}
+        right={<Button label={t("+ New chat")} active onClick={() => route.navigate({ type: "home" })} />}
       />
       <scrollbox ref={follow} flexGrow={1} minHeight={0} verticalScrollbarOptions={{ visible: false }}>
         <For each={sessions()}>
@@ -78,7 +79,7 @@ export function ChatsPage() {
           )}
         </For>
         <Show when={sessions().length === 0}>
-          <Empty>No chats yet. Press n or "+ New chat" to start one.</Empty>
+          <Empty>{t('No chats yet. Press n or "+ New chat" to start one.')}</Empty>
         </Show>
       </scrollbox>
       <box flexShrink={0} paddingTop={1}>

@@ -66,6 +66,7 @@ Resta un'app da terminale e continua a girare sull'harness di opencode: le stess
 - **Statistiche dei token** — token locali e cloud contati a parte, ritmo di consumo, proiezione giornaliera e quanto ti fanno risparmiare i modelli locali.
 - **Tastiera e mouse** — `alt+1` … `alt+8` per le pagine e `ctrl+p` per tutti i comandi; clicca su navigazione, pulsanti, righe, caselle e suggerimenti dei tasti; scorri liste e calendario con la rotella.
 - **ASCII dall'inizio alla fine** — logo, indicatori e grafici ad anello sono disegnati con i caratteri a blocchi del terminale.
+- **Nella tua lingua** — l'interfaccia è disponibile in 22 lingue, le stesse di questo README. OpenWork segue la lingua del sistema, oppure scegline una in **Impostazioni → Generale → Lingua**; gli agenti scrivono poi in quella lingua anche i messaggi della posta, le attività e le risposte.
 
 ### Schermate
 

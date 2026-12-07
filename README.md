@@ -66,6 +66,7 @@ It is still a terminal app and still runs on the opencode harness: the same sess
 - **Token stats** — local and cloud tokens counted apart, burn rate, a daily projection and what local models save you.
 - **Keyboard and mouse** — `alt+1` … `alt+8` for pages and `ctrl+p` for every command; click the navigation, buttons, rows, checkboxes and key hints; scroll lists and the calendar with the wheel.
 - **ASCII all the way** — the logo, gauges and donut charts are drawn with terminal block characters.
+- **In your language** — the interface comes in 22 languages, the same ones as this README. OpenWork follows your system language, or pick one in **Settings → General → Language**; agents then write their inbox messages, todos and replies in it too.
 
 ### Screenshots
 

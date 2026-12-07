@@ -11,6 +11,7 @@ import { tokens, truncate } from "../format"
 import { step, useFollowSelection, usePageKeys, usePressed } from "../keys"
 import { isLocal } from "../stats"
 import { HoverRow } from "../hover"
+import { t } from "../../i18n"
 
 export function ModelsPage() {
   const sync = useSync()
@@ -35,22 +36,26 @@ export function ModelsPage() {
   const connect = () => dialog.replace(() => <DialogProvider />)
 
   usePageKeys(() => [
-    { key: "up,k", desc: "Previous provider", run: () => setSelected((index) => step(index, -1, providers().length)) },
-    { key: "down,j", desc: "Next provider", run: () => setSelected((index) => step(index, 1, providers().length)) },
-    { key: "return", desc: "Choose model", run: choose },
-    { key: "c", desc: "Connect provider", run: connect },
+    {
+      key: "up,k",
+      desc: t("Previous provider"),
+      run: () => setSelected((index) => step(index, -1, providers().length)),
+    },
+    { key: "down,j", desc: t("Next provider"), run: () => setSelected((index) => step(index, 1, providers().length)) },
+    { key: "return", desc: t("Choose model"), run: choose },
+    { key: "c", desc: t("Connect provider"), run: connect },
   ])
 
   return (
     <box flexGrow={1} minHeight={0} paddingLeft={2} paddingRight={2} paddingTop={1}>
       <PageHeader
-        title="Models"
-        subtitle="Local models keep agents private and free to run; cloud models handle the hard tasks."
-        right={<Button label="+ Connect provider" active onClick={connect} />}
+        title={t("Models")}
+        subtitle={t("Local models keep agents private and free to run; cloud models handle the hard tasks.")}
+        right={<Button label={t("+ Connect provider")} active onClick={connect} />}
       />
       <text fg={theme.textMuted} flexShrink={0}>
-        <span style={{ fg: theme.text }}>Default model </span>
-        {current() ? `${current()?.providerID}/${current()?.modelID}` : "none — connect a provider"}
+        <span style={{ fg: theme.text }}>{t("Default model ")}</span>
+        {current() ? `${current()?.providerID}/${current()?.modelID}` : t("none — connect a provider")}
       </text>
       <box height={1} flexShrink={0} />
       <scrollbox ref={follow} flexGrow={1} minHeight={0} verticalScrollbarOptions={{ visible: false }}>
@@ -69,12 +74,16 @@ export function ModelsPage() {
               <box flexDirection="row">
                 <text flexGrow={1} wrapMode="none">
                   <span style={{ fg: isLocal(provider.id, sync.data.provider) ? theme.success : theme.secondary }}>
-                    {isLocal(provider.id, sync.data.provider) ? "◉ local  " : "◌ cloud  "}
+                    {isLocal(provider.id, sync.data.provider) ? t("◉ local  ") : t("◌ cloud  ")}
                   </span>
                   <span style={{ fg: theme.text, bold: true }}>{provider.name}</span>
-                  <span style={{ fg: theme.textMuted }}>{`  ${Object.keys(provider.models).length} models`}</span>
+                  <span style={{ fg: theme.textMuted }}>
+                    {t("  {length} models", { length: Object.keys(provider.models).length })}
+                  </span>
                 </text>
-                <text fg={theme.textMuted}>{`${tokens(usedToday(provider.id))} tokens today`}</text>
+                <text fg={theme.textMuted}>
+                  {t("{tokens} tokens today", { tokens: tokens(usedToday(provider.id)) })}
+                </text>
               </box>
               <text fg={theme.textMuted} wrapMode="none" paddingLeft={9}>
                 {truncate(
@@ -89,13 +98,15 @@ export function ModelsPage() {
           )}
         </For>
         <Show when={providers().length === 0}>
-          <Empty>No providers yet. Press c to connect one, or point OpenWork at a local model server.</Empty>
+          <Empty>{t("No providers yet. Press c to connect one, or point OpenWork at a local model server.")}</Empty>
         </Show>
       </scrollbox>
       <box flexShrink={0}>
-        <SectionTitle title="Tip" />
+        <SectionTitle title={t("Tip")} />
         <text fg={theme.textMuted} wrapMode="word">
-          Agents run on the model they were deployed with. Ollama, LM Studio and any localhost endpoint count as local.
+          {t(
+            "Agents run on the model they were deployed with. Ollama, LM Studio and any localhost endpoint count as local.",
+          )}
         </text>
       </box>
       <box flexShrink={0} paddingTop={1}>

@@ -23,6 +23,7 @@ import { useFrecency } from "../../prompt/frecency"
 import { useBindings, useCommandSlashes, useOpencodeModeStack } from "../../keymap"
 import { displayCharAt, mentionTriggerIndex } from "../../prompt/display"
 import type { FileSystemEntry } from "@opencode-ai/sdk/v2"
+import { t } from "../../i18n"
 
 function removeLineRange(input: string) {
   const hashIndex = input.lastIndexOf("#")
@@ -584,8 +585,8 @@ export function Autocomplete(props: {
     commands: [
       {
         name: "prompt.autocomplete.prev",
-        title: "Previous autocomplete item",
-        category: "Autocomplete",
+        title: t("Previous autocomplete item"),
+        category: t("Autocomplete"),
         run() {
           setStore("input", "keyboard")
           move(-1)
@@ -593,8 +594,8 @@ export function Autocomplete(props: {
       },
       {
         name: "prompt.autocomplete.next",
-        title: "Next autocomplete item",
-        category: "Autocomplete",
+        title: t("Next autocomplete item"),
+        category: t("Autocomplete"),
         run() {
           setStore("input", "keyboard")
           move(1)
@@ -602,24 +603,24 @@ export function Autocomplete(props: {
       },
       {
         name: "prompt.autocomplete.hide",
-        title: "Hide autocomplete",
-        category: "Autocomplete",
+        title: t("Hide autocomplete"),
+        category: t("Autocomplete"),
         run() {
           hide()
         },
       },
       {
         name: "prompt.autocomplete.select",
-        title: "Select autocomplete item",
-        category: "Autocomplete",
+        title: t("Select autocomplete item"),
+        category: t("Autocomplete"),
         run() {
           select()
         },
       },
       {
         name: "prompt.autocomplete.complete",
-        title: "Complete autocomplete item",
-        category: "Autocomplete",
+        title: t("Complete autocomplete item"),
+        category: t("Autocomplete"),
         run() {
           const selected = options()[store.selected]
           if (selected?.isDirectory) {
@@ -741,7 +742,7 @@ export function Autocomplete(props: {
           each={options()}
           fallback={
             <box paddingLeft={1} paddingRight={1}>
-              <text fg={theme.textMuted}>No matching items</text>
+              <text fg={theme.textMuted}>{t("No matching items")}</text>
             </box>
           }
         >

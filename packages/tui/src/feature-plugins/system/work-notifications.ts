@@ -1,6 +1,7 @@
 import type { WorkState } from "@opencode-ai/sdk/v2"
 import type { TuiPlugin } from "@opencode-ai/plugin/tui"
 import type { BuiltinTuiPlugin } from "../builtins"
+import { t } from "../../i18n"
 
 const id = "internal:work-notifications"
 
@@ -34,7 +35,10 @@ export function alerts(
           (item): WorkAlert => ({
             kind: "failure",
             title: agent(item.deploymentID),
-            message: `Run #${item.number} failed${item.error ? `: ${item.error}` : ""}`,
+            message: t("Run #{number} failed{value}", {
+              number: item.number,
+              value: item.error ? `: ${item.error}` : "",
+            }),
           }),
         )
     : []

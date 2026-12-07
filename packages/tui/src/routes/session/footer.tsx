@@ -5,6 +5,7 @@ import { useDirectory } from "../../context/directory"
 import { useConnected } from "../../component/use-connected"
 import { createStore } from "solid-js/store"
 import { useRoute } from "../../context/route"
+import { t } from "../../i18n"
 
 export function Footer() {
   const { theme } = useTheme()
@@ -56,18 +57,19 @@ export function Footer() {
         <Switch>
           <Match when={store.welcome}>
             <text fg={theme.text}>
-              Get started <span style={{ fg: theme.textMuted }}>/connect</span>
+              {t("Get started")} <span style={{ fg: theme.textMuted }}>{t("/connect")}</span>
             </text>
           </Match>
           <Match when={connected()}>
             <Show when={permissions().length > 0}>
               <text fg={theme.warning}>
-                <span style={{ fg: theme.warning }}>△</span> {permissions().length} Permission
+                <span style={{ fg: theme.warning }}>△</span> {permissions().length} {t("Permission")}
                 {permissions().length > 1 ? "s" : ""}
               </text>
             </Show>
             <text fg={theme.text}>
-              <span style={{ fg: lsp().length > 0 ? theme.success : theme.textMuted }}>•</span> {lsp().length} LSP
+              <span style={{ fg: lsp().length > 0 ? theme.success : theme.textMuted }}>•</span> {lsp().length}{" "}
+              {t("LSP")}
             </text>
             <Show when={mcp()}>
               <text fg={theme.text}>
@@ -79,10 +81,10 @@ export function Footer() {
                     <span style={{ fg: theme.success }}>⊙ </span>
                   </Match>
                 </Switch>
-                {mcp()} MCP
+                {mcp()} {t("MCP")}
               </text>
             </Show>
-            <text fg={theme.textMuted}>/status</text>
+            <text fg={theme.textMuted}>{t("/status")}</text>
           </Match>
         </Switch>
       </box>

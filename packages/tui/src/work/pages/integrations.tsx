@@ -10,6 +10,7 @@ import { step, usePageKeys, usePressed } from "../keys"
 import { COMMAND_PALETTE_COMMAND, useOpencodeKeymap } from "../../keymap"
 import { useIntegrations } from "../dialog-integration"
 import { Action, HoverRow } from "../hover"
+import { t } from "../../i18n"
 
 export function IntegrationsPage() {
   const sync = useSync()
@@ -39,25 +40,27 @@ export function IntegrationsPage() {
   const wizard = useIntegrations()
 
   usePageKeys(() => [
-    { key: "up,k", desc: "Previous", run: () => setSelected((index) => step(index, -1, servers().length)) },
-    { key: "down,j", desc: "Next", run: () => setSelected((index) => step(index, 1, servers().length)) },
-    { key: "return", desc: "Manage MCP servers", run: manage },
-    { key: "n", desc: "Add an integration", run: () => void wizard.add() },
+    { key: "up,k", desc: t("Previous"), run: () => setSelected((index) => step(index, -1, servers().length)) },
+    { key: "down,j", desc: t("Next"), run: () => setSelected((index) => step(index, 1, servers().length)) },
+    { key: "return", desc: t("Manage MCP servers"), run: manage },
+    { key: "n", desc: t("Add an integration"), run: () => void wizard.add() },
   ])
 
   return (
     <box flexGrow={1} minHeight={0} paddingLeft={2} paddingRight={2} paddingTop={1}>
       <PageHeader
-        title="Integrations"
-        subtitle="Connectors give chats and agents access to your tools: mail, calendars, drives, CRMs and more (MCP)."
+        title={t("Integrations")}
+        subtitle={t(
+          "Connectors give chats and agents access to your tools: mail, calendars, drives, CRMs and more (MCP).",
+        )}
         right={
           <box flexDirection="row" gap={1}>
-            <Button label="+ Add" onClick={() => void wizard.add()} />
-            <Button label="Manage" active onClick={manage} />
+            <Button label={t("+ Add")} onClick={() => void wizard.add()} />
+            <Button label={t("Manage")} active onClick={manage} />
           </box>
         }
       />
-      <SectionTitle title="MCP servers" meta={`${servers().length}`} />
+      <SectionTitle title={t("MCP servers")} meta={`${servers().length}`} />
       <box height={1} flexShrink={0} />
       <For each={servers()}>
         {(entry, index) => (
@@ -77,7 +80,7 @@ export function IntegrationsPage() {
             </text>
             <text fg={color(entry[1].status)} wrapMode="none">
               {entry[1].status === "failed"
-                ? `failed: ${truncate(entry[1].error, 60)}`
+                ? t("failed: {truncate}", { truncate: truncate(entry[1].error, 60) })
                 : entry[1].status.replace(/_/g, " ")}
             </text>
           </HoverRow>
@@ -85,13 +88,16 @@ export function IntegrationsPage() {
       </For>
       <Show when={servers().length === 0}>
         <Empty>
-          No MCP servers yet. Press n or click + Add to connect one, e.g. a Gmail, Google Drive or Linear server.
+          {t("No MCP servers yet. Press n or click + Add to connect one, e.g. a Gmail, Google Drive or Linear server.")}
         </Empty>
       </Show>
       <box height={1} flexShrink={0} />
       <SectionTitle
-        title="Accounts"
-        meta={`${connected().length} connected · ${integrations().length - connected().length} available`}
+        title={t("Accounts")}
+        meta={t("{length} connected · {value} available", {
+          length: connected().length,
+          value: integrations().length - connected().length,
+        })}
       />
       <box height={1} flexShrink={0} />
       <For each={connected()}>
@@ -99,17 +105,22 @@ export function IntegrationsPage() {
           <text wrapMode="none" flexShrink={0}>
             <span style={{ fg: theme.success }}>● </span>
             <span style={{ fg: theme.text }}>{item.name}</span>
-            <span style={{ fg: theme.textMuted }}>{`  ${item.connections.length} connected`}</span>
+            <span style={{ fg: theme.textMuted }}>
+              {t("  {length} connected", { length: item.connections.length })}
+            </span>
           </text>
         )}
       </For>
       <text fg={theme.textMuted} wrapMode="word" flexShrink={0}>
-        {connected().length === 0 ? "No accounts connected yet. " : ""}
-        {`Run /connect to add one of ${integrations().length} providers and services: ${available()}…`}
+        {connected().length === 0 ? t("No accounts connected yet. ") : ""}
+        {t("Run /connect to add one of {length} providers and services: {available}…", {
+          length: integrations().length,
+          available: available(),
+        })}
       </text>
       <box flexShrink={0} paddingTop={1}>
         <Action
-          label="+ Connect an account..."
+          label={t("+ Connect an account...")}
           pad={false}
           onClick={() => keymap.dispatchCommand("provider.connect")}
         />

@@ -59,6 +59,7 @@ import { usePromptWorkspace } from "./workspace"
 import { usePromptMove } from "./move"
 import { readLocalAttachment } from "./local-attachment"
 import { useLocation } from "../../context/location"
+import { t } from "../../i18n"
 
 registerOpencodeSpinner()
 
@@ -218,7 +219,7 @@ export function Prompt(props: PromptProps) {
   function promptModelWarning() {
     toast.show({
       variant: "warning",
-      message: "Connect a provider to send prompts",
+      message: t("Connect a provider to send prompts"),
       duration: 3000,
     })
     if (sync.data.provider.length === 0) {
@@ -337,9 +338,9 @@ export function Prompt(props: PromptProps) {
   const promptCommands = createMemo(() =>
     [
       {
-        title: "Clear prompt",
+        title: t("Clear prompt"),
         name: "prompt.clear",
-        category: "Prompt",
+        category: t("Prompt"),
         hidden: true,
         run: () => {
           clearPrompt()
@@ -347,9 +348,9 @@ export function Prompt(props: PromptProps) {
         },
       },
       {
-        title: "Submit prompt",
+        title: t("Submit prompt"),
         name: "prompt.submit",
-        category: "Prompt",
+        category: t("Prompt"),
         hidden: true,
         run: async () => {
           if (!input.focused) return
@@ -360,9 +361,9 @@ export function Prompt(props: PromptProps) {
         },
       },
       {
-        title: "Remove editor context",
+        title: t("Remove editor context"),
         name: "prompt.editor_context.clear",
-        category: "Prompt",
+        category: t("Prompt"),
         enabled: Boolean(editorContext()),
         run: () => {
           dismissEditorContext()
@@ -370,9 +371,9 @@ export function Prompt(props: PromptProps) {
         },
       },
       {
-        title: "Paste",
+        title: t("Paste"),
         name: "prompt.paste",
-        category: "Prompt",
+        category: t("Prompt"),
         hidden: true,
         run: async (ctx: CommandContext<Renderable, KeyEvent>) => {
           ctx.event.preventDefault()
@@ -392,9 +393,9 @@ export function Prompt(props: PromptProps) {
         },
       },
       {
-        title: "Interrupt session",
+        title: t("Interrupt session"),
         name: "session.interrupt",
-        category: "Session",
+        category: t("Session"),
         hidden: true,
         enabled: status().type !== "idle",
         run: () => {
@@ -423,8 +424,8 @@ export function Prompt(props: PromptProps) {
         },
       },
       {
-        title: "Open editor",
-        category: "Session",
+        title: t("Open editor"),
+        category: t("Session"),
         name: "prompt.editor",
         slashName: "editor",
         run: async () => {
@@ -515,9 +516,9 @@ export function Prompt(props: PromptProps) {
         },
       },
       {
-        title: "Skills",
+        title: t("Skills"),
         name: "prompt.skills",
-        category: "Prompt",
+        category: t("Prompt"),
         slashName: "skills",
         run: () => {
           dialog.replace(() => (
@@ -535,10 +536,10 @@ export function Prompt(props: PromptProps) {
         },
       },
       {
-        title: "Warp",
-        desc: "Change the workspace for the session",
+        title: t("Warp"),
+        desc: t("Change the workspace for the session"),
         name: "workspace.set",
-        category: "Session",
+        category: t("Session"),
         enabled: Flag.OPENCODE_EXPERIMENTAL_WORKSPACES,
         slashName: "warp",
         run: () => {
@@ -546,10 +547,10 @@ export function Prompt(props: PromptProps) {
         },
       },
       {
-        title: "Move session",
-        desc: "Move to another project dir",
+        title: t("Move session"),
+        desc: t("Move to another project dir"),
         name: "session.move",
-        category: "Session",
+        category: t("Session"),
         slashName: "move",
         run: () => {
           move.open()
@@ -760,9 +761,9 @@ export function Prompt(props: PromptProps) {
   const stashCommands = createMemo(() =>
     [
       {
-        title: "Stash prompt",
+        title: t("Stash prompt"),
         name: "prompt.stash",
-        category: "Prompt",
+        category: t("Prompt"),
         enabled: !!store.prompt.input,
         run: () => {
           if (!store.prompt.input) return
@@ -778,9 +779,9 @@ export function Prompt(props: PromptProps) {
         },
       },
       {
-        title: "Stash pop",
+        title: t("Stash pop"),
         name: "prompt.stash.pop",
-        category: "Prompt",
+        category: t("Prompt"),
         enabled: stash.list().length > 0,
         run: () => {
           const entry = stash.pop()
@@ -794,9 +795,9 @@ export function Prompt(props: PromptProps) {
         },
       },
       {
-        title: "Stash list",
+        title: t("Stash list"),
         name: "prompt.stash.list",
-        category: "Prompt",
+        category: t("Prompt"),
         enabled: stash.list().length > 0,
         run: () => {
           dialog.replace(() => (
@@ -853,7 +854,7 @@ export function Prompt(props: PromptProps) {
       bindings: [
         {
           key: "!",
-          desc: "Shell mode",
+          desc: t("Shell mode"),
           group: "Prompt",
           cmd: () => {
             setStore("placeholder", randomIndex(shell().length))
@@ -868,7 +869,7 @@ export function Prompt(props: PromptProps) {
     return {
       target: inputTarget,
       enabled: inputTarget() !== undefined && store.mode === "shell",
-      bindings: [{ key: "escape", desc: "Exit shell mode", group: "Prompt", cmd: () => setStore("mode", "normal") }],
+      bindings: [{ key: "escape", desc: t("Exit shell mode"), group: "Prompt", cmd: () => setStore("mode", "normal") }],
     }
   })
 
@@ -879,7 +880,9 @@ export function Prompt(props: PromptProps) {
         cursorVersion()
         return inputTarget() !== undefined && store.mode === "shell" && input?.visualCursor.offset === 0
       })(),
-      bindings: [{ key: "backspace", desc: "Exit shell mode", group: "Prompt", cmd: () => setStore("mode", "normal") }],
+      bindings: [
+        { key: "backspace", desc: t("Exit shell mode"), group: "Prompt", cmd: () => setStore("mode", "normal") },
+      ],
     }
   })
 
@@ -893,8 +896,8 @@ export function Prompt(props: PromptProps) {
       commands: [
         {
           name: "prompt.history.previous",
-          title: "Previous prompt history",
-          category: "Prompt",
+          title: t("Previous prompt history"),
+          category: t("Prompt"),
           run() {
             if (input.cursorOffset !== 0) {
               if (input.scrollY + input.visualCursor.visualRow === 0) input.cursorOffset = 0
@@ -925,8 +928,8 @@ export function Prompt(props: PromptProps) {
       commands: [
         {
           name: "prompt.history.next",
-          title: "Next prompt history",
-          category: "Prompt",
+          title: t("Next prompt history"),
+          category: t("Prompt"),
           run() {
             if (input.cursorOffset !== input.plainText.length) {
               if (
@@ -1053,7 +1056,7 @@ export function Prompt(props: PromptProps) {
         console.log("Creating a session failed:", res.error)
 
         toast.show({
-          message: "Creating a session failed. Open console for more details.",
+          message: t("Creating a session failed. Open console for more details."),
           variant: "error",
         })
 
@@ -1152,7 +1155,7 @@ export function Prompt(props: PromptProps) {
         )
         .catch((error) => {
           toast.show({
-            title: "Failed to send prompt",
+            title: t("Failed to send prompt"),
             message: errorMessage(error),
             variant: "error",
           })
@@ -1353,10 +1356,10 @@ export function Prompt(props: PromptProps) {
     if (store.mode === "shell") {
       if (!shell().length) return undefined
       const example = shell()[store.placeholder % shell().length]
-      return `Run a command… "${example}"`
+      return t('Run a command… "{example}"', { example })
     }
     if (!list().length) return undefined
-    return `Ask anything… "${list()[store.placeholder % list().length]}"`
+    return t('Ask anything… "{example}"', { example: list()[store.placeholder % list().length] })
   })
 
   const spinnerDef = createMemo(() => {
@@ -1487,10 +1490,10 @@ export function Prompt(props: PromptProps) {
                   {(agent) => (
                     <>
                       <text fg={fadeColor(highlight(), agentMetaAlpha())}>
-                        {store.mode === "shell" ? "Shell" : Locale.titlecase(agent().name)}
+                        {store.mode === "shell" ? t("Shell") : Locale.titlecase(agent().name)}
                       </text>
                       <Show when={store.mode === "normal" && local.permission.mode === "auto"}>
-                        <text fg={fadeColor(theme.textMuted, agentMetaAlpha())}>auto</text>
+                        <text fg={fadeColor(theme.textMuted, agentMetaAlpha())}>{t("auto")}</text>
                       </Show>
                       <Show when={store.mode === "normal"}>
                         <box flexDirection="row" gap={1}>
@@ -1600,7 +1603,7 @@ export function Prompt(props: PromptProps) {
                         const r = retry()
                         if (!r) return
                         if (isTruncated()) {
-                          void DialogAlert.show(dialog, "Retry Error", r.message)
+                          void DialogAlert.show(dialog, t("Retry Error"), r.message)
                         }
                       }
 
@@ -1625,9 +1628,9 @@ export function Prompt(props: PromptProps) {
                   </box>
                 </box>
                 <text fg={store.interrupt > 0 ? theme.primary : theme.text}>
-                  esc{" "}
+                  {t("esc")}{" "}
                   <span style={{ fg: store.interrupt > 0 ? theme.primary : theme.textMuted }}>
-                    {store.interrupt > 0 ? "again to interrupt" : "interrupt"}
+                    {store.interrupt > 0 ? t("again to interrupt") : "interrupt"}
                   </span>
                 </text>
               </box>
@@ -1653,13 +1656,17 @@ export function Prompt(props: PromptProps) {
                           return `Creating ${item.workspaceType}${".".repeat(workspace.creatingDots())}`
                         return (
                           <>
-                            Workspace <span style={{ fg: theme.textMuted }}>(new {item.workspaceType})</span>
+                            {t("Workspace")}{" "}
+                            <span style={{ fg: theme.textMuted }}>
+                              {t("(new ")}
+                              {item.workspaceType})
+                            </span>
                           </>
                         )
                       }
                       return (
                         <>
-                          Workspace <span style={{ fg: theme.textMuted }}>{item.workspaceName}</span>
+                          {t("Workspace")} <span style={{ fg: theme.textMuted }}>{item.workspaceName}</span>
                         </>
                       )
                     })()}
@@ -1679,7 +1686,7 @@ export function Prompt(props: PromptProps) {
             </Match>
             <Match when={move.pendingNew()}>
               <box paddingLeft={3}>
-                <text fg={theme.accent}>(new working copy)</text>
+                <text fg={theme.accent}>{t("(new working copy)")}</text>
               </box>
             </Match>
             <Match when={true}>
@@ -1711,17 +1718,17 @@ export function Prompt(props: PromptProps) {
                     </Match>
                     <Match when={true}>
                       <text fg={theme.text}>
-                        {agentShortcut()} <span style={{ fg: theme.textMuted }}>agents</span>
+                        {agentShortcut()} <span style={{ fg: theme.textMuted }}>{t("agents")}</span>
                       </text>
                     </Match>
                   </Switch>
                   <text fg={theme.text}>
-                    {paletteShortcut()} <span style={{ fg: theme.textMuted }}>commands</span>
+                    {paletteShortcut()} <span style={{ fg: theme.textMuted }}>{t("commands")}</span>
                   </text>
                 </Match>
                 <Match when={store.mode === "shell"}>
                   <text fg={theme.text}>
-                    esc <span style={{ fg: theme.textMuted }}>exit shell mode</span>
+                    {t("esc")} <span style={{ fg: theme.textMuted }}>{t("exit shell mode")}</span>
                   </text>
                 </Match>
               </Switch>

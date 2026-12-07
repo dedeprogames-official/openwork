@@ -205,12 +205,18 @@ export interface Upcoming extends Schema.Schema.Type<typeof Upcoming> {}
 export const Defaults = Schema.Struct({
   access: Access.annotate({ description: "Access new agents get unless one is chosen" }),
   runOnDeploy: Schema.Boolean.annotate({ description: "Run new agents once right after they are deployed" }),
+  language: optional(
+    Schema.String.annotate({
+      description: "Language agents write their inbox messages, summaries and replies in, by its English name",
+    }),
+  ),
 }).annotate({ identifier: "Work.Defaults" })
 export interface Defaults extends Schema.Schema.Type<typeof Defaults> {}
 
 export const DefaultsPatch = Schema.Struct({
   access: optional(Access),
   runOnDeploy: optional(Schema.Boolean),
+  language: optional(Schema.String.annotate({ description: "English name of a language; empty for English" })),
 }).annotate({ identifier: "Work.DefaultsPatch" })
 export interface DefaultsPatch extends Schema.Schema.Type<typeof DefaultsPatch> {}
 

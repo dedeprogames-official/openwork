@@ -86,6 +86,27 @@ never run the same agent twice). Set `OPENCODE_DISABLE_WORK_SCHEDULER=1` to turn
 - **Updates**: once a day at start OpenWork checks for a newer release; it says so once per version and the ⚙ in the
   sidebar turns to the warning color until you update from Settings.
 
+## Language
+
+The interface comes in the 22 languages of the README: English, Arabic, Bengali, Bosnian, Chinese (simplified and
+traditional), Danish, French, German, Greek, Italian, Japanese, Korean, Norwegian, Polish, Portuguese (Brazil),
+Russian, Spanish, Thai, Turkish, Ukrainian and Vietnamese.
+
+- **Settings → General → Language** chooses one; **Automatic** (the default) follows `LC_ALL`, `LC_MESSAGES` or `LANG`,
+  and the system locale on Windows. The change applies at once, without a restart.
+- Agents write their inbox messages, summaries, todos and replies in the chosen language.
+- Dates, times and relative times ("2 hours ago") follow the language too, and text is measured by its width on
+  screen, so Chinese, Japanese, Korean and Thai line up.
+- Schedules typed in words are understood in English and Portuguese (`every morning at 8`, `todo dia às 8h`). In
+  other languages pick a schedule from the list or type it in English.
+- Arabic is shown right to left only in terminals that support it; many terminals show it left to right.
+- Command-line help (`openwork --help`) and logs stay in English.
+- The translations were written with the help of AI. Corrections from native speakers are welcome: the texts live in
+  `packages/tui/src/i18n/locales/<code>.ts`, keyed by the English text. After changing English text in the code, run
+  `bun script/i18n.ts extract` and `bun script/i18n.ts status` from `packages/tui`; `missing <code>` lists what a
+  language still lacks and `import <code> <file.tsv>` merges translations. `OPENWORK_PSEUDO_LOCALE=1` brackets every
+  translated text, to spot any that are still hard-coded.
+
 ## What OpenWork keeps between restarts
 
 Closing OpenWork (or a crash) loses nothing you would expect to come back:

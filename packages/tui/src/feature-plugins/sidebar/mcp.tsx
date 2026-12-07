@@ -1,6 +1,7 @@
 import type { TuiPlugin, TuiPluginApi } from "@opencode-ai/plugin/tui"
 import type { BuiltinTuiPlugin } from "../builtins"
 import { createMemo, For, Match, Show, Switch } from "solid-js"
+import { t } from "../../i18n"
 
 const id = "internal:sidebar-mcp"
 
@@ -36,11 +37,13 @@ function View(props: { api: TuiPluginApi }) {
             <text fg={theme().text}>{open() ? "▼" : "▶"}</text>
           </Show>
           <text fg={theme().text}>
-            <b>MCP</b>
+            <b>{t("MCP")}</b>
             <Show when={!open()}>
               <span style={{ fg: theme().textMuted }}>
                 {" "}
-                ({on()} active{bad() > 0 ? `, ${bad()} error${bad() > 1 ? "s" : ""}` : ""})
+                ({on()}
+                {t(" active")}
+                {bad() > 0 ? t(", {bad} error{value}", { bad: bad(), value: bad() > 1 ? "s" : "" }) : ""})
               </span>
             </Show>
           </text>
@@ -61,13 +64,13 @@ function View(props: { api: TuiPluginApi }) {
                   {item.name}{" "}
                   <span style={{ fg: theme().textMuted }}>
                     <Switch fallback={item.status}>
-                      <Match when={item.status === "connected"}>Connected</Match>
+                      <Match when={item.status === "connected"}>{t("Connected")}</Match>
                       <Match when={item.status === "failed"}>
                         <i>{item.error}</i>
                       </Match>
-                      <Match when={item.status === "disabled"}>Disabled</Match>
-                      <Match when={item.status === "needs_auth"}>Needs auth</Match>
-                      <Match when={item.status === "needs_client_registration"}>Needs client ID</Match>
+                      <Match when={item.status === "disabled"}>{t("Disabled")}</Match>
+                      <Match when={item.status === "needs_auth"}>{t("Needs auth")}</Match>
+                      <Match when={item.status === "needs_client_registration"}>{t("Needs client ID")}</Match>
                     </Switch>
                   </span>
                 </text>

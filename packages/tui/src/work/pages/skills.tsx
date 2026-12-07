@@ -7,6 +7,7 @@ import { Empty, Hints, PageHeader, Button } from "../components"
 import { truncate } from "../format"
 import { step, useFollowSelection, usePageKeys, useRowClick } from "../keys"
 import { HoverRow } from "../hover"
+import { t } from "../../i18n"
 
 export function SkillsPage() {
   const data = useData()
@@ -27,17 +28,19 @@ export function SkillsPage() {
   }
 
   usePageKeys(() => [
-    { key: "up,k", desc: "Previous skill", run: () => setSelected((index) => step(index, -1, skills().length)) },
-    { key: "down,j", desc: "Next skill", run: () => setSelected((index) => step(index, 1, skills().length)) },
-    { key: "return", desc: "Use skill in a chat", run: use },
-    { key: "r", desc: "Reload skills", run: () => void data.location.skill.refresh() },
+    { key: "up,k", desc: t("Previous skill"), run: () => setSelected((index) => step(index, -1, skills().length)) },
+    { key: "down,j", desc: t("Next skill"), run: () => setSelected((index) => step(index, 1, skills().length)) },
+    { key: "return", desc: t("Use skill in a chat"), run: use },
+    { key: "r", desc: t("Reload skills"), run: () => void data.location.skill.refresh() },
   ])
 
   return (
     <box flexGrow={1} minHeight={0} paddingLeft={2} paddingRight={2} paddingTop={1}>
       <PageHeader
-        title="Skills"
-        subtitle="Reusable instructions your chats and agents load when a task matches. Add SKILL.md files to .opencode/skills or ~/.agents/skills."
+        title={t("Skills")}
+        subtitle={t(
+          "Reusable instructions your chats and agents load when a task matches. Add SKILL.md files to .opencode/skills or ~/.agents/skills.",
+        )}
       />
       <box flexDirection="row" flexGrow={1} minHeight={0} gap={3}>
         <scrollbox ref={follow} width={44} flexShrink={0} verticalScrollbarOptions={{ visible: false }}>
@@ -60,7 +63,7 @@ export function SkillsPage() {
             )}
           </For>
           <Show when={skills().length === 0}>
-            <Empty>No skills found. Create a SKILL.md in .opencode/skills/name/ and press r.</Empty>
+            <Empty>{t("No skills found. Create a SKILL.md in .opencode/skills/name/ and press r.")}</Empty>
           </Show>
         </scrollbox>
         <box flexGrow={1} minHeight={0}>
@@ -74,7 +77,7 @@ export function SkillsPage() {
                   {current().location.replace(paths.home, "~")}
                 </text>
                 <box flexDirection="row" flexShrink={0} paddingTop={1} paddingBottom={1}>
-                  <Button label="▷ Use in a chat" active onClick={use} />
+                  <Button label={t("▷ Use in a chat")} active onClick={use} />
                 </box>
                 <scrollbox flexGrow={1} minHeight={0} verticalScrollbarOptions={{ visible: false }}>
                   <text fg={theme.text} wrapMode="word">

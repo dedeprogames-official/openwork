@@ -66,6 +66,7 @@ Continua sendo um app de terminal e continua rodando sobre o harness do opencode
 - **Estatísticas de tokens** — tokens locais e de nuvem contados à parte, taxa de consumo, projeção diária e quanto os modelos locais economizam.
 - **Teclado e mouse** — `alt+1` … `alt+8` para as páginas e `ctrl+p` para todos os comandos; clique na navegação, botões, linhas, caixas de seleção e dicas de teclas; role listas e o calendário com a roda do mouse.
 - **ASCII do começo ao fim** — o logo, os medidores e os gráficos de rosca são desenhados com caracteres de bloco do terminal.
+- **No seu idioma** — a interface vem em 22 idiomas, os mesmos deste README. O OpenWork segue o idioma do sistema, ou escolha um em **Configurações → Geral → Idioma**; os agentes passam a escrever as mensagens do inbox, as tarefas e as respostas nele também.
 
 ### Capturas de tela
 

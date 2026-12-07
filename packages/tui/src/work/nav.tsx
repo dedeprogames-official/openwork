@@ -10,16 +10,17 @@ import { isWorkRun } from "./session"
 import { tokens, truncate } from "./format"
 import { usage } from "./stats"
 import { NAV_WIDTH, RAIL_WIDTH } from "./shell"
+import { msg, t } from "../i18n"
 
 export const PAGES: ReadonlyArray<{ page: Exclude<WorkPage, "agent">; label: string; icon: string }> = [
-  { page: "day", label: "Your Day", icon: "◎" },
-  { page: "chats", label: "Chats", icon: "▤" },
-  { page: "spaces", label: "Spaces", icon: "◇" },
-  { page: "agents", label: "Agents", icon: "◉" },
-  { page: "skills", label: "Skills", icon: "✦" },
-  { page: "memory", label: "Memory", icon: "◍" },
-  { page: "models", label: "Models", icon: "◌" },
-  { page: "integrations", label: "Integrations", icon: "⊞" },
+  { page: "day", label: msg("Your Day"), icon: "◎" },
+  { page: "chats", label: msg("Chats"), icon: "▤" },
+  { page: "spaces", label: msg("Spaces"), icon: "◇" },
+  { page: "agents", label: msg("Agents"), icon: "◉" },
+  { page: "skills", label: msg("Skills"), icon: "✦" },
+  { page: "memory", label: msg("Memory"), icon: "◍" },
+  { page: "models", label: msg("Models"), icon: "◌" },
+  { page: "integrations", label: msg("Integrations"), icon: "⊞" },
 ]
 
 export function WorkNav(props: { collapsed: boolean; onToggle: () => void }) {
@@ -70,7 +71,7 @@ export function WorkNav(props: { collapsed: boolean; onToggle: () => void }) {
       </box>
       <box height={1} flexShrink={0} />
       <NavLink
-        label={props.collapsed ? "+" : "+ New chat"}
+        label={props.collapsed ? "+" : t("+ New chat")}
         active={route.data.type === "home"}
         onClick={() => route.navigate({ type: "home" })}
       />
@@ -94,7 +95,7 @@ export function WorkNav(props: { collapsed: boolean; onToggle: () => void }) {
               selectable={false}
             >
               <span style={{ fg: current() === item.page ? theme.primary : theme.textMuted }}>{item.icon}</span>
-              {props.collapsed ? "" : ` ${item.label}`}
+              {props.collapsed ? "" : ` ${t(item.label)}`}
             </text>
             <Show when={!props.collapsed}>
               <text fg={theme.borderActive} selectable={false}>
@@ -107,7 +108,7 @@ export function WorkNav(props: { collapsed: boolean; onToggle: () => void }) {
       <Show when={!props.collapsed}>
         <box height={1} flexShrink={0} />
         <text fg={theme.textMuted} flexShrink={0} selectable={false}>
-          Recent
+          {t("Recent")}
         </text>
         <For each={recent()}>
           {(session) => (
@@ -131,18 +132,18 @@ export function WorkNav(props: { collapsed: boolean; onToggle: () => void }) {
         </For>
         <Show when={recent().length === 0}>
           <text fg={theme.borderActive} flexShrink={0}>
-            {"  No chats yet"}
+            {t("  No chats yet")}
           </text>
         </Show>
-        <NavLink label="  View all" onClick={() => route.navigate({ type: "work", page: "chats" })} />
+        <NavLink label={t("  View all")} onClick={() => route.navigate({ type: "work", page: "chats" })} />
       </Show>
       <box flexGrow={1} minHeight={0} />
       <Show when={!props.collapsed}>
         <UsageBlock
           rows={[
-            ["Local tokens", tokens(stats().local)],
-            ["Cloud tokens", tokens(stats().cloud)],
-            ["Tokens/hr", "~" + tokens(stats().perHour)],
+            [t("Local tokens"), tokens(stats().local)],
+            [t("Cloud tokens"), tokens(stats().cloud)],
+            [t("Tokens/hr"), "~" + tokens(stats().perHour)],
           ]}
           onClick={() => route.navigate({ type: "work", page: "agents" })}
         />
@@ -159,7 +160,7 @@ export function WorkNav(props: { collapsed: boolean; onToggle: () => void }) {
         />
         <Show when={!props.collapsed}>
           <Action
-            label={work.state.paused ? "▶ resume" : "◼ pause"}
+            label={work.state.paused ? t("▶ resume") : t("◼ pause")}
             fg={work.state.paused ? theme.warning : theme.textMuted}
             base={theme.backgroundPanel}
             onClick={() => void work.pause(!work.state.paused)}
@@ -204,7 +205,7 @@ function UsageBlock(props: { rows: ReadonlyArray<readonly [string, string]>; onC
       onMouseUp={props.onClick}
     >
       <text fg={theme.text} attributes={TextAttributes.BOLD} selectable={false}>
-        Usage
+        {t("Usage")}
       </text>
       <For each={props.rows}>
         {(row) => (

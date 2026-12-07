@@ -66,6 +66,7 @@ Sigue siendo una aplicación de terminal y sigue funcionando sobre el harness de
 - **Estadísticas de tokens** — tokens locales y en la nube contados por separado, ritmo de consumo, proyección diaria y cuánto te ahorran los modelos locales.
 - **Teclado y ratón** — `alt+1` … `alt+8` para las páginas y `ctrl+p` para todos los comandos; haz clic en la navegación, botones, filas, casillas y atajos; desplaza listas y el calendario con la rueda.
 - **ASCII de principio a fin** — el logo, los indicadores y los gráficos de anillo se dibujan con caracteres de bloque de la terminal.
+- **En tu idioma** — la interfaz viene en 22 idiomas, los mismos de este README. OpenWork sigue el idioma del sistema, o elige uno en **Ajustes → General → Idioma**; los agentes también escriben en él los mensajes de la bandeja, las tareas y las respuestas.
 
 ### Capturas de pantalla
 

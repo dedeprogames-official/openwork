@@ -5,6 +5,7 @@ import { Locale } from "../util/locale"
 import { useTheme } from "../context/theme"
 import { usePromptStash, type StashEntry } from "./prompt/stash"
 import { useCommandShortcut } from "../keymap"
+import { t } from "../i18n"
 
 function getRelativeTime(timestamp: number): string {
   const now = Date.now()
@@ -42,11 +43,13 @@ export function DialogStash(props: { onSelect: (entry: StashEntry) => void }) {
         const isDeleting = toDelete() === index
         const lineCount = (entry.input.match(/\n/g)?.length ?? 0) + 1
         return {
-          title: isDeleting ? `Press ${deleteHint()} again to confirm` : getStashPreview(entry.input),
+          title: isDeleting
+            ? t("Press {deleteHint} again to confirm", { deleteHint: deleteHint() })
+            : getStashPreview(entry.input),
           bg: isDeleting ? theme.error : undefined,
           value: index,
           description: getRelativeTime(entry.timestamp),
-          footer: lineCount > 1 ? `~${lineCount} lines` : undefined,
+          footer: lineCount > 1 ? t("~{lineCount} lines", { lineCount: lineCount }) : undefined,
         }
       })
       .toReversed()
@@ -54,7 +57,7 @@ export function DialogStash(props: { onSelect: (entry: StashEntry) => void }) {
 
   return (
     <DialogSelect
-      title="Stash"
+      title={t("Stash")}
       options={options()}
       onMove={() => {
         setToDelete(undefined)

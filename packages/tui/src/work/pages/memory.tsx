@@ -7,6 +7,7 @@ import { Empty, Hints, PageHeader, Button } from "../components"
 import { ago } from "../format"
 import { step, useFollowSelection, usePageKeys, usePressed } from "../keys"
 import { Action, HoverRow } from "../hover"
+import { t } from "../../i18n"
 
 export function MemoryPage() {
   const work = useWork()
@@ -22,26 +23,28 @@ export function MemoryPage() {
   }
 
   const add = async () => {
-    const content = await DialogPrompt.show(dialog, "Remember", {
-      placeholder: "Prefers briefs as short bullet points",
+    const content = await DialogPrompt.show(dialog, t("Remember"), {
+      placeholder: t("Prefers briefs as short bullet points"),
     })
     dialog.clear()
     if (content?.trim()) await work.memory.save(content.trim())
   }
 
   usePageKeys(() => [
-    { key: "up,k", desc: "Previous memory", run: () => setSelected((index) => step(index, -1, memories().length)) },
-    { key: "down,j", desc: "Next memory", run: () => setSelected((index) => step(index, 1, memories().length)) },
-    { key: "n", desc: "Remember something", run: () => void add() },
-    { key: "x", desc: "Forget", run: forget },
+    { key: "up,k", desc: t("Previous memory"), run: () => setSelected((index) => step(index, -1, memories().length)) },
+    { key: "down,j", desc: t("Next memory"), run: () => setSelected((index) => step(index, 1, memories().length)) },
+    { key: "n", desc: t("Remember something"), run: () => void add() },
+    { key: "x", desc: t("Forget"), run: forget },
   ])
 
   return (
     <box flexGrow={1} minHeight={0} paddingLeft={2} paddingRight={2} paddingTop={1}>
       <PageHeader
-        title="Memory"
-        subtitle="What OpenWork remembers about you. Every chat and agent sees these facts; agents can save new ones."
-        right={<Button label="+ Remember" active onClick={() => void add()} />}
+        title={t("Memory")}
+        subtitle={t(
+          "What OpenWork remembers about you. Every chat and agent sees these facts; agents can save new ones.",
+        )}
+        right={<Button label={t("+ Remember")} active onClick={() => void add()} />}
       />
       <scrollbox ref={follow} flexGrow={1} minHeight={0} verticalScrollbarOptions={{ visible: false }}>
         <For each={memories()}>
@@ -64,7 +67,7 @@ export function MemoryPage() {
               </text>
               <Show when={index() === selected()}>
                 <Action
-                  label="  ✕ forget"
+                  label={t("  ✕ forget")}
                   pad={false}
                   stop
                   fg={theme.error}
@@ -77,7 +80,7 @@ export function MemoryPage() {
           )}
         </For>
         <Show when={memories().length === 0}>
-          <Empty>Nothing yet. Press n, or tell OpenWork "remember that…" in any chat.</Empty>
+          <Empty>{t('Nothing yet. Press n, or tell OpenWork "remember that…" in any chat.')}</Empty>
         </Show>
       </scrollbox>
       <box flexShrink={0} paddingTop={1}>

@@ -5,6 +5,7 @@ import { useDialog } from "../ui/dialog"
 import { useSDK } from "../context/sdk"
 import { useTheme } from "../context/theme"
 import { errorMessage } from "../util/error"
+import { t } from "../i18n"
 
 export type DialogSkillProps = {
   onSelect: (skill: string) => void
@@ -40,7 +41,7 @@ export function DialogSkill(props: DialogSkillProps) {
       title: skill.name.padEnd(maxWidth),
       description: skill.description?.replace(/\s+/g, " ").trim(),
       value: skill.name,
-      category: "Skills",
+      category: t("Skills"),
       onSelect: () => {
         props.onSelect(skill.name)
         dialog.clear()
@@ -50,8 +51,8 @@ export function DialogSkill(props: DialogSkillProps) {
 
   return (
     <DialogSelect
-      title="Skills"
-      placeholder="Search skills…"
+      title={t("Skills")}
+      placeholder={t("Search skills…")}
       options={options()}
       renderFilter={!showError()}
       locked={showError()}
@@ -59,7 +60,7 @@ export function DialogSkill(props: DialogSkillProps) {
         showError() ? (
           <box paddingLeft={4} paddingRight={4}>
             <text fg={theme.error} attributes={TextAttributes.BOLD}>
-              Could not load skills
+              {t("Could not load skills")}
             </text>
             <text fg={theme.textMuted}>{errorMessage(loadError())}</text>
           </box>

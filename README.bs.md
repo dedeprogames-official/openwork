@@ -66,6 +66,7 @@ I dalje je terminalska aplikacija i i dalje radi na opencode harnessu: iste sesi
 - **Statistika tokena** — lokalni i cloud tokeni brojani odvojeno, brzina potrošnje, dnevna projekcija i koliko ti lokalni modeli štede.
 - **Tastatura i miš** — `alt+1` … `alt+8` za stranice i `ctrl+p` za sve komande; klikni navigaciju, dugmad, redove, polja za označavanje i savjete za tipke; skroluj liste i kalendar kotačićem.
 - **ASCII od početka do kraja** — logo, mjerači i kružni grafikoni nacrtani su blok-znakovima terminala.
+- **Na tvom jeziku** — interfejs dolazi na 22 jezika, istim kao ovaj README. OpenWork prati jezik sistema, ili odaberi jedan u **Postavke → Općenito → Jezik**; agenti tada i poruke u sandučetu, zadatke i odgovore pišu na njemu.
 
 ### Snimci ekrana
 

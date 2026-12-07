@@ -1,15 +1,17 @@
+import { t } from "../i18n"
+
 /** What the add-integration wizard accepts, checked here so a typo is caught on the same screen it was made on. */
 
 const NAME = /^[A-Za-z0-9_-]{1,40}$/
 
 export function checkName(name: string, taken: ReadonlySet<string>) {
-  if (!NAME.test(name)) return "Use up to 40 letters, numbers, - or _"
-  if (taken.has(name)) return `There is already an integration called ${name}`
+  if (!NAME.test(name)) return t("Use up to 40 letters, numbers, - or _")
+  if (taken.has(name)) return t("There is already an integration called {name}", { name })
 }
 
 export function checkUrl(url: string) {
   if (!URL.canParse(url) || !["http:", "https:"].includes(new URL(url).protocol))
-    return "A remote MCP server has an address that starts with http:// or https://"
+    return t("A remote MCP server has an address that starts with http:// or https://")
 }
 
 /**

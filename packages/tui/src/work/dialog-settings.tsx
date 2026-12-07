@@ -21,11 +21,13 @@ import { COMMAND_PALETTE_COMMAND, useBindings, useOpencodeKeymap } from "../keym
 import { abbreviateHome } from "../runtime"
 import { useDialog } from "../ui/dialog"
 import { DialogConfirm } from "../ui/dialog-confirm"
-import { useWork } from "./context"
+import { applyLanguage, useWork } from "./context"
 import { ACCESS } from "./format"
 import { Button } from "./components"
+import { choose } from "./dialog-deploy"
 import { useIntegrations } from "./dialog-integration"
 import { Action, hoverFill, useHover } from "./hover"
+import { detect, languageName, LOCALES, t } from "../i18n"
 
 export type SettingsSection = "general" | "chat" | "agents" | "models" | "integrations" | "permissions" | "about"
 
@@ -119,12 +121,12 @@ function DialogSettings(props: { sections: () => Section[]; section?: SettingsSe
   // The same commands and keys as every other list dialog, so custom keybinds apply here too.
   useBindings(() => ({
     commands: [
-      { name: "dialog.select.prev", title: "Previous setting", category: "Dialog", run: () => move(-1) },
-      { name: "dialog.select.next", title: "Next setting", category: "Dialog", run: () => move(1) },
+      { name: "dialog.select.prev", title: t("Previous setting"), category: t("Dialog"), run: () => move(-1) },
+      { name: "dialog.select.next", title: t("Next setting"), category: t("Dialog"), run: () => move(1) },
       {
         name: "dialog.select.submit",
-        title: "Change setting",
-        category: "Dialog",
+        title: t("Change setting"),
+        category: t("Dialog"),
         run: () => change(selected()?.setting),
       },
     ],
@@ -134,8 +136,8 @@ function DialogSettings(props: { sections: () => Section[]; section?: SettingsSe
         "dialog.select.next",
         "dialog.select.submit",
       ]),
-      { key: "tab", desc: "Next section", group: "Settings", cmd: () => cycleSection(1) },
-      { key: "shift+tab", desc: "Previous section", group: "Settings", cmd: () => cycleSection(-1) },
+      { key: "tab", desc: t("Next section"), group: "Settings", cmd: () => cycleSection(1) },
+      { key: "shift+tab", desc: t("Previous section"), group: "Settings", cmd: () => cycleSection(-1) },
     ],
   }))
 
@@ -147,9 +149,9 @@ function DialogSettings(props: { sections: () => Section[]; section?: SettingsSe
     <box height={height()} gap={1} paddingBottom={1}>
       <box flexDirection="row" justifyContent="space-between" paddingLeft={4} paddingRight={4} flexShrink={0}>
         <text fg={theme.text} attributes={TextAttributes.BOLD}>
-          Settings
+          {t("Settings")}
         </text>
-        <Action label="esc" base={theme.backgroundPanel} onClick={() => dialog.clear()} />
+        <Action label={t("esc")} base={theme.backgroundPanel} onClick={() => dialog.clear()} />
       </box>
       <box flexDirection="row" flexGrow={1} minHeight={0} paddingLeft={2} paddingRight={2} gap={2}>
         <box width={compact() ? 7 : 24} flexShrink={0} gap={1}>
@@ -159,7 +161,7 @@ function DialogSettings(props: { sections: () => Section[]; section?: SettingsSe
             </text>
             <input
               flexGrow={1}
-              placeholder={compact() ? "" : "Search settings"}
+              placeholder={compact() ? "" : t("Search settings")}
               placeholderColor={theme.textMuted}
               backgroundColor={theme.backgroundElement}
               focusedBackgroundColor={theme.backgroundElement}
@@ -195,7 +197,7 @@ function DialogSettings(props: { sections: () => Section[]; section?: SettingsSe
           <box flexDirection="row" paddingLeft={2} gap={2} flexShrink={0}>
             <box flexGrow={1} minWidth={0}>
               <text fg={theme.text} attributes={TextAttributes.BOLD} wrapMode="none">
-                {query() ? `Results for "${store.filter.trim()}"` : current().label}
+                {query() ? t('Results for "{trim}"', { trim: store.filter.trim() }) : current().label}
               </text>
               <text fg={theme.textMuted} wrapMode="none">
                 {query() ? `${rows().length} ${rows().length === 1 ? "setting" : "settings"}` : current().description}
@@ -242,7 +244,7 @@ function DialogSettings(props: { sections: () => Section[]; section?: SettingsSe
             </For>
             <Show when={!rows().length}>
               <text fg={theme.textMuted} paddingLeft={2}>
-                No settings match. Try "theme", "agents" or "thinking".
+                {t('No settings match. Try "theme", "agents" or "thinking".')}
               </text>
             </Show>
           </scrollbox>
@@ -251,10 +253,10 @@ function DialogSettings(props: { sections: () => Section[]; section?: SettingsSe
       <box flexDirection="row" gap={3} paddingLeft={4} flexShrink={0}>
         <For
           each={[
-            ["↑↓", "choose"],
-            ["enter", "change"],
-            ["tab", "section"],
-            ["type", "search"],
+            ["↑↓", t("choose")],
+            ["enter", t("change")],
+            ["tab", t("section")],
+            [t("type"), t("search")],
           ]}
         >
           {(hint) => (
@@ -373,8 +375,8 @@ function Control(props: { setting: Setting; active: boolean }) {
   if (setting.kind === "toggle")
     return (
       <text wrapMode="none" selectable={false}>
-        <Show when={setting.value()} fallback={<span style={{ fg: color(theme.textMuted) }}>○ Off</span>}>
-          <span style={{ fg: color(theme.success), bold: true }}>● On </span>
+        <Show when={setting.value()} fallback={<span style={{ fg: color(theme.textMuted) }}>{t("○ Off")}</span>}>
+          <span style={{ fg: color(theme.success), bold: true }}>{t("● On ")}</span>
         </Show>
       </text>
     )
@@ -443,6 +445,22 @@ export function useSettings() {
     keymap.dispatchCommand(name)
   }
 
+  const chooseLanguage = async () => {
+    const picked = await choose<string>(dialog, t("Language"), [
+      {
+        title: t("Automatic ({language})", { language: languageName(detect()) }),
+        value: "auto",
+        description: t("follow the system"),
+      },
+      ...LOCALES.map((item) => ({ title: item.name, value: item.code, description: item.english })),
+    ])
+    if (picked) {
+      kv.set("language", picked)
+      await applyLanguage(picked, work)
+    }
+    open("general")
+  }
+
   const open = (section?: SettingsSection) => {
     work.checkVersion()
     void locate()
@@ -451,7 +469,7 @@ export function useSettings() {
   const update = (latest: string) =>
     void DialogConfirm.show(
       dialog,
-      `Update to v${latest}`,
+      t("Update to v{latest}", { latest: latest }),
       "OpenWork closes and runs openwork upgrade in this terminal. Chats, agents and settings are kept, and " +
         "anything still running picks up again when you open OpenWork.",
     ).then((confirmed) => {
@@ -466,8 +484,8 @@ export function useSettings() {
     return [
       {
         kind: "action",
-        label: `OpenWork v${latest} is available`,
-        description: `You have v${info.current} · closes OpenWork and runs openwork upgrade`,
+        label: t("OpenWork v{latest} is available", { latest: latest }),
+        description: t("You have v{current} · closes OpenWork and runs openwork upgrade", { current: info.current }),
         value: () => "Update",
         accent: true,
         run: () => update(latest),
@@ -477,15 +495,26 @@ export function useSettings() {
   const sections = (): Section[] => [
     {
       id: "general",
-      label: "General",
+      label: t("General"),
       icon: "⚙",
-      description: "How OpenWork looks and behaves",
+      description: t("How OpenWork looks and behaves"),
       settings: [
         ...updates(),
         {
           kind: "action",
-          label: "Theme",
-          description: "Colors for the whole app",
+          label: t("Language"),
+          description: t("The language of OpenWork, and the one agents write to you in"),
+          value: () => {
+            const chosen = kv.get("language", "auto")
+            const item = LOCALES.find((entry) => entry.code === chosen)
+            return item ? item.name : t("Automatic ({language})", { language: languageName(detect()) })
+          },
+          run: () => void chooseLanguage(),
+        },
+        {
+          kind: "action",
+          label: t("Theme"),
+          description: t("Colors for the whole app"),
           value: () => themes.selected || "openwork",
           // Come back here once a theme is picked or the list is closed.
           run: () =>
@@ -496,59 +525,59 @@ export function useSettings() {
         },
         {
           kind: "choice",
-          label: "Appearance",
-          description: "Follow the terminal, or always use dark or light",
+          label: t("Appearance"),
+          description: t("Follow the terminal, or always use dark or light"),
           value: () => (themes.locked() ? themes.mode() : "system"),
           options: [
-            { value: "system", label: "System" },
-            { value: "dark", label: "Dark" },
-            { value: "light", label: "Light" },
+            { value: "system", label: t("System") },
+            { value: "dark", label: t("Dark") },
+            { value: "light", label: t("Light") },
           ],
           set: (value) => (value === "dark" || value === "light" ? themes.setMode(value) : themes.unlock()),
         },
         {
           kind: "toggle",
-          label: "Animations",
-          description: "Spinners and motion while agents work",
+          label: t("Animations"),
+          description: t("Spinners and motion while agents work"),
           ...flag("animations_enabled", true),
         },
         {
           kind: "choice",
-          label: "Agent messages",
-          description: "Notify and play a sound when an agent posts to your inbox",
+          label: t("Agent messages"),
+          description: t("Notify and play a sound when an agent posts to your inbox"),
           value: () => {
             const value = kv.get("work_notify_messages", "important")
             return value === "all" || value === "off" ? value : "important"
           },
           options: [
-            { value: "important", label: "Important only" },
-            { value: "all", label: "All" },
-            { value: "off", label: "Off" },
+            { value: "important", label: t("Important only") },
+            { value: "all", label: t("All") },
+            { value: "off", label: t("Off") },
           ],
           set: (value) => kv.set("work_notify_messages", value),
         },
         {
           kind: "toggle",
-          label: "Failed agent runs",
-          description: "Notify and play a sound when an agent's run fails",
+          label: t("Failed agent runs"),
+          description: t("Notify and play a sound when an agent's run fails"),
           ...flag("work_notify_failures", true),
         },
         {
           kind: "toggle",
-          label: "Terminal title",
-          description: "Show the current page or chat in the window title",
+          label: t("Terminal title"),
+          description: t("Show the current page or chat in the window title"),
           ...flag("terminal_title_enabled", true),
         },
         {
           kind: "toggle",
-          label: "Compact navigation",
-          description: "Collapse the sidebar to icons",
+          label: t("Compact navigation"),
+          description: t("Collapse the sidebar to icons"),
           ...flag("work_nav_collapsed", false),
         },
         {
           kind: "toggle",
-          label: "Tips on the new chat page",
-          description: "A short tip under the prompt",
+          label: t("Tips on the new chat page"),
+          description: t("A short tip under the prompt"),
           value: () => kv.get("tips_hidden", false) !== true,
           set: (value) => kv.set("tips_hidden", !value),
         },
@@ -556,79 +585,79 @@ export function useSettings() {
     },
     {
       id: "chat",
-      label: "Chat",
+      label: t("Chat"),
       icon: "▤",
-      description: "What a conversation shows",
+      description: t("What a conversation shows"),
       settings: [
         {
           kind: "toggle",
-          label: "Show thinking",
-          description: "Expand the model's reasoning while it works",
+          label: t("Show thinking"),
+          description: t("Expand the model's reasoning while it works"),
           value: () => kv.get("thinking_mode", "hide") === "show",
           set: (value) => kv.set("thinking_mode", value ? "show" : "hide"),
         },
         {
           kind: "toggle",
-          label: "Show finished steps",
-          description: "Keep each tool call in the chat once it is done",
+          label: t("Show finished steps"),
+          description: t("Keep each tool call in the chat once it is done"),
           ...flag("tool_details_visibility", true),
         },
         {
           kind: "toggle",
-          label: "Show tool output",
-          description: "Expand what other tools returned",
+          label: t("Show tool output"),
+          description: t("Expand what other tools returned"),
           ...flag("generic_tool_output_visibility", false),
         },
         {
           kind: "toggle",
-          label: "Reply details",
-          description: "Agent, model and time under each reply",
+          label: t("Reply details"),
+          description: t("Agent, model and time under each reply"),
           ...flag("assistant_metadata_visibility", true),
         },
         {
           kind: "toggle",
-          label: "Scrollbar",
-          description: "Show a scrollbar beside long chats",
+          label: t("Scrollbar"),
+          description: t("Show a scrollbar beside long chats"),
           ...flag("scrollbar_visible", false),
         },
         {
           kind: "toggle",
-          label: "Summarize long pastes",
-          description: "Collapse big pasted text into one line in the prompt",
+          label: t("Summarize long pastes"),
+          description: t("Collapse big pasted text into one line in the prompt"),
           ...flag("paste_summary_enabled", !sync.data.config.experimental?.disable_paste_summary),
         },
         {
           kind: "toggle",
-          label: "Wrap long lines in changes",
-          description: "Wrap lines in file diffs instead of cutting them off",
+          label: t("Wrap long lines in changes"),
+          description: t("Wrap lines in file diffs instead of cutting them off"),
           value: () => kv.get("diff_wrap_mode", "word") === "word",
           set: (value) => kv.set("diff_wrap_mode", value ? "word" : "none"),
         },
         {
           kind: "toggle",
-          label: "Editor context",
-          description: "Add the file open in your editor to new messages",
+          label: t("Editor context"),
+          description: t("Add the file open in your editor to new messages"),
           ...flag("file_context_enabled", true),
         },
       ],
     },
     {
       id: "agents",
-      label: "Agents",
+      label: t("Agents"),
       icon: "◉",
-      description: "Defaults for the agents you deploy",
+      description: t("Defaults for the agents you deploy"),
       settings: [
         {
           kind: "toggle",
-          label: "Run agents on schedule",
-          description: "Off pauses every scheduled run; Run now still works",
+          label: t("Run agents on schedule"),
+          description: t("Off pauses every scheduled run; Run now still works"),
           value: () => !work.state.paused,
           set: (value) => void work.pause(!value),
         },
         {
           kind: "choice",
-          label: "Access for new agents",
-          description: "What new agents may do, also when a chat deploys one",
+          label: t("Access for new agents"),
+          description: t("What new agents may do, also when a chat deploys one"),
           value: () => work.state.defaults.access,
           options: (["read", "write", "full"] as const).map((value) => ({ value, label: ACCESS[value] })),
           set: (value) => {
@@ -637,27 +666,27 @@ export function useSettings() {
         },
         {
           kind: "toggle",
-          label: "Keep agents running when closed",
-          description: "After you close OpenWork they go on in the background, until you open it or restart",
+          label: t("Keep agents running when closed"),
+          description: t("After you close OpenWork they go on in the background, until you open it or restart"),
           ...flag("work_background", false),
         },
         {
           kind: "toggle",
-          label: "Run once after deploying",
-          description: "Start a new agent's first run right away",
+          label: t("Run once after deploying"),
+          description: t("Start a new agent's first run right away"),
           value: () => work.state.defaults.runOnDeploy,
           set: (value) => void work.defaults({ runOnDeploy: value }),
         },
         {
           kind: "toggle",
-          label: "Agents on Your Day",
-          description: "Show the agents column next to your inbox",
+          label: t("Agents on Your Day"),
+          description: t("Show the agents column next to your inbox"),
           ...flag("work_show_agents", true),
         },
         {
           kind: "toggle",
-          label: "Whole-day calendar",
-          description: "Open the Agents calendar on the full day instead of the latest runs",
+          label: t("Whole-day calendar"),
+          description: t("Open the Agents calendar on the full day instead of the latest runs"),
           value: () => kv.get("work_calendar_zoom", "detail") === "day",
           set: (value) => kv.set("work_calendar_zoom", value ? "day" : "detail"),
         },
@@ -665,50 +694,50 @@ export function useSettings() {
     },
     {
       id: "models",
-      label: "Models",
+      label: t("Models"),
       icon: "◌",
-      description: "Which model chats and new agents use",
+      description: t("Which model chats and new agents use"),
       settings: [
         {
           kind: "action",
-          label: "Model",
-          description: `Used by new chats and new agents · ${local.model.parsed().provider}`,
+          label: t("Model"),
+          description: t("Used by new chats and new agents · {provider}", { provider: local.model.parsed().provider }),
           value: () => local.model.parsed().model,
           run: () => dialog.replace(() => <DialogModel />),
         },
         {
           kind: "action",
-          label: "Chat agent",
-          description: "The persona a new chat starts with",
+          label: t("Chat agent"),
+          description: t("The persona a new chat starts with"),
           value: () => local.agent.current()?.name ?? "work",
           run: () => dialog.replace(() => <DialogAgent />),
         },
         {
           kind: "action",
-          label: "Providers",
-          description: "Connect a local server or a cloud account",
-          value: () => `${sync.data.provider.length} connected`,
+          label: t("Providers"),
+          description: t("Connect a local server or a cloud account"),
+          value: () => t("{count} connected", { count: sync.data.provider.length }),
           run: () => dialog.replace(() => <DialogProvider />),
         },
         {
           kind: "action",
-          label: "All models",
-          description: "Local and cloud models side by side",
+          label: t("All models"),
+          description: t("Local and cloud models side by side"),
           run: go("models"),
         },
       ],
     },
     {
       id: "integrations",
-      label: "Integrations",
+      label: t("Integrations"),
       icon: "⊞",
-      description: "MCP servers that give chats and agents more tools",
-      action: { label: "+ Add", run: manage(integrations.add) },
+      description: t("MCP servers that give chats and agents more tools"),
+      action: { label: t("+ Add"), run: manage(integrations.add) },
       settings: [
         {
           kind: "action",
-          label: "Add an integration…",
-          description: "A name, the server's URL or command, and any keys it needs; no need to edit opencode.json",
+          label: t("Add an integration…"),
+          description: t("A name, the server's URL or command, and any keys it needs; no need to edit opencode.json"),
           accent: true,
           run: manage(integrations.add),
         },
@@ -738,31 +767,33 @@ export function useSettings() {
           ),
         {
           kind: "action",
-          label: "Remove an integration…",
-          description: "Delete one from OpenWork and from your global opencode.json",
+          label: t("Remove an integration…"),
+          description: t("Delete one from OpenWork and from your global opencode.json"),
           run: manage(integrations.remove),
         },
         {
           kind: "action",
-          label: "Integrations page",
+          label: t("Integrations page"),
           description: Object.keys(sync.data.mcp).length
-            ? "Status and tools of every server"
-            : 'No servers yet: add them under "mcp" in opencode.json',
+            ? t("Status and tools of every server")
+            : t('No servers yet: add them under "mcp" in opencode.json'),
           run: go("integrations"),
         },
       ],
     },
     {
       id: "permissions",
-      label: "Permissions",
+      label: t("Permissions"),
       icon: "✓",
-      description: 'What you chose to "Allow always", per folder',
+      description: t('What you chose to "Allow always", per folder'),
       settings: work.state.permissions.length
         ? work.state.permissions.map(
             (item): Setting => ({
               kind: "action",
               label: `${item.permission} · ${item.pattern}`,
-              description: `${abbreviateHome(item.directory, paths.home)} · forget it to be asked again`,
+              description: t("{abbreviateHome} · forget it to be asked again", {
+                abbreviateHome: abbreviateHome(item.directory, paths.home),
+              }),
               value: () => "Forget",
               run: () => void work.permission.remove(item.id),
             }),
@@ -770,46 +801,46 @@ export function useSettings() {
         : [
             {
               kind: "info",
-              label: "Nothing allowed yet",
-              description: 'Answer "Allow always" when OpenWork asks, and it is remembered here',
+              label: t("Nothing allowed yet"),
+              description: t('Answer "Allow always" when OpenWork asks, and it is remembered here'),
               value: () => "",
             },
           ],
     },
     {
       id: "about",
-      label: "About",
+      label: t("About"),
       icon: "ℹ",
-      description: "Version, folder and help",
+      description: t("Version, folder and help"),
       settings: [
         {
           kind: "info",
-          label: "Version",
+          label: t("Version"),
           description: versionNote(work.version()),
-          value: () => (InstallationVersion === "local" ? "development build" : `v${InstallationVersion}`),
+          value: () => (InstallationVersion === "local" ? t("development build") : `v${InstallationVersion}`),
         },
         {
           kind: "info",
-          label: "Folder",
-          description: "Where new chats and agents start",
+          label: t("Folder"),
+          description: t("Where new chats and agents start"),
           value: () => abbreviateHome(sdk.directory ?? paths.cwd, paths.home),
         },
         {
           kind: "action",
-          label: "Keyboard shortcuts",
-          description: "Every key binding, grouped",
+          label: t("Keyboard shortcuts"),
+          description: t("Every key binding, grouped"),
           run: command("which-key.toggle"),
         },
         {
           kind: "action",
-          label: "All commands",
-          description: "Search everything OpenWork can do",
+          label: t("All commands"),
+          description: t("Search everything OpenWork can do"),
           run: command(COMMAND_PALETTE_COMMAND),
         },
         {
           kind: "action",
-          label: "Status",
-          description: "Servers, formatters and plugins",
+          label: t("Status"),
+          description: t("Servers, formatters and plugins"),
           run: () => dialog.replace(() => <DialogStatus />),
         },
       ],
@@ -819,7 +850,7 @@ export function useSettings() {
 }
 
 function versionNote(info: { available: boolean; latest?: string } | undefined) {
-  if (InstallationVersion === "local") return "Built from source"
+  if (InstallationVersion === "local") return t("Built from source")
   if (info?.available && info.latest) return `v${info.latest} is available: Update is at the top of General`
   if (info?.latest) return "Up to date"
   return "Update with: openwork upgrade"

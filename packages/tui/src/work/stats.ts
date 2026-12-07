@@ -1,4 +1,5 @@
 import type { Provider, WorkRun, WorkState } from "@opencode-ai/sdk/v2"
+import { t } from "../i18n"
 
 const LOCAL = new Set(["ollama", "lmstudio", "llamacpp", "llama.cpp", "vllm", "localai", "jan", "mlx", "local"])
 
@@ -53,7 +54,7 @@ export function shares(state: WorkState, limit = 6): Slice[] {
   const slices = Array.from(totals.entries())
     .map(([key, value]) => {
       const space = state.spaces.find((item) => item.id === key)
-      return { key, value, label: space?.name ?? "No space", color: space?.color }
+      return { key, value, label: space?.name ?? t("No space"), color: space?.color }
     })
     .toSorted((a, b) => b.value - a.value)
   if (slices.length <= limit) return slices

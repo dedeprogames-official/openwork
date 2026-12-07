@@ -1,4 +1,5 @@
 import type { WorkAccess, WorkDeployment } from "@opencode-ai/sdk/v2"
+import { msg, t, tag } from "../i18n"
 
 const SECOND = 1_000
 const MINUTE = 60 * SECOND
@@ -6,22 +7,22 @@ const HOUR = 60 * MINUTE
 const DAY = 24 * HOUR
 
 export function ago(time: number | undefined, now: number) {
-  if (time === undefined) return "not run yet"
+  if (time === undefined) return t("not run yet")
   const delta = Math.max(0, now - time)
-  if (delta < MINUTE) return "just now"
-  if (delta < HOUR) return `${Math.floor(delta / MINUTE)}m ago`
-  if (delta < DAY) return `${Math.floor(delta / HOUR)}h ago`
-  return `${Math.floor(delta / DAY)}d ago`
+  if (delta < MINUTE) return t("just now")
+  if (delta < HOUR) return t("{count}m ago", { count: Math.floor(delta / MINUTE) })
+  if (delta < DAY) return t("{count}h ago", { count: Math.floor(delta / HOUR) })
+  return t("{count}d ago", { count: Math.floor(delta / DAY) })
 }
 
 export function until(time: number | undefined, now: number) {
-  if (time === undefined) return "not scheduled"
+  if (time === undefined) return t("not scheduled")
   const delta = time - now
-  if (delta <= 0) return "due now"
-  if (delta < 2 * MINUTE) return `in ${Math.ceil(delta / SECOND)}s`
-  if (delta < HOUR) return `in ${Math.round(delta / MINUTE)}m`
-  if (delta < DAY) return `in ${Math.round(delta / HOUR)}h`
-  return `in ${Math.round(delta / DAY)}d`
+  if (delta <= 0) return t("due now")
+  if (delta < 2 * MINUTE) return t("in {count}s", { count: Math.ceil(delta / SECOND) })
+  if (delta < HOUR) return t("in {count}m", { count: Math.round(delta / MINUTE) })
+  if (delta < DAY) return t("in {count}h", { count: Math.round(delta / HOUR) })
+  return t("in {count}d", { count: Math.round(delta / DAY) })
 }
 
 export function clock(time: number) {
@@ -30,7 +31,7 @@ export function clock(time: number) {
 }
 
 export function day(time: number) {
-  return new Date(time).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })
+  return new Date(time).toLocaleDateString(tag(), { weekday: "long", month: "long", day: "numeric" })
 }
 
 export function tokens(value: number) {
@@ -48,14 +49,14 @@ export function money(value: number) {
 }
 
 export function count(value: number) {
-  return value.toLocaleString("en-US")
+  return value.toLocaleString(tag())
 }
 
 export function schedule(input: WorkDeployment["schedule"]) {
-  if (input.type === "manual") return "on demand"
-  if (input.type === "once") return "once"
-  if (input.type === "daily") return `daily at ${input.at}`
-  return `every ${duration(input.every)}`
+  if (input.type === "manual") return t("on demand")
+  if (input.type === "once") return t("once")
+  if (input.type === "daily") return t("daily at {at}", { at: input.at })
+  return t("every {duration}", { duration: duration(input.every) })
 }
 
 export function duration(ms: number) {
@@ -66,21 +67,43 @@ export function duration(ms: number) {
 }
 
 export function kind(input: WorkDeployment["schedule"]) {
-  if (input.type === "interval") return "monitoring"
-  if (input.type === "daily") return "routine"
-  if (input.type === "once") return "task"
-  return "on demand"
+  if (input.type === "interval") return t("monitoring")
+  if (input.type === "daily") return t("routine")
+  if (input.type === "once") return t("task")
+  return t("on demand")
 }
 
-export const ACCESS: Record<WorkAccess, string> = {
-  read: "read + network",
-  write: "read + write + network",
-  full: "full access",
+const ACCESS_LABELS: Record<WorkAccess, string> = {
+  read: msg("read + network"),
+  write: msg("read + write + network"),
+  full: msg("full access"),
+}
+
+/** Access levels as shown to people, in the interface language. */
+export const ACCESS: Readonly<Record<WorkAccess, string>> = {
+  get read() {
+    return t(ACCESS_LABELS.read)
+  },
+  get write() {
+    return t(ACCESS_LABELS.write)
+  },
+  get full() {
+    return t(ACCESS_LABELS.full)
+  },
 }
 
 export function truncate(text: string, width: number) {
   if (width <= 1) return ""
   const line = text.replace(/\s+/g, " ").trim()
-  if (line.length <= width) return line
-  return line.slice(0, width - 1).trimEnd() + "…"
+  // Measured in terminal cells: CJK takes two, combining marks none.
+  if (Bun.stringWidth(line) <= width) return line
+  const out: string[] = []
+  let used = 0
+  for (const char of new Intl.Segmenter().segment(line)) {
+    const size = Bun.stringWidth(char.segment)
+    if (used + size > width - 1) break
+    out.push(char.segment)
+    used += size
+  }
+  return out.join("").trimEnd() + "…"
 }
